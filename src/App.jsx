@@ -14,6 +14,7 @@ import { AppointmentsPage } from "./pages/AppointmentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { AccountPage } from "./pages/AccountPage";
+import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
@@ -44,6 +45,7 @@ export function App() {
                   <Route element={<ProtectedRoute />}>
                     <Route path="/appointments" element={<AppointmentsPage />} />
                     <Route path="/account" element={<AccountPage />} />
+                    <Route path="/account/orders/:id" element={<OrderDetailPage />} />
                   </Route>
 
                   <Route element={<AdminRoute />}>

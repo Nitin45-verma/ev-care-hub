@@ -25,7 +25,7 @@ export function Footer() {
     : "EV Service Park, Bengaluru";
 
   return (
-    <footer className="border-t border-border bg-surface">
+    <footer className="border-t border-border bg-surface print:hidden">
       <div className="mx-auto max-w-6xl px-4 py-8">
         <div className="grid gap-6 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-2">
