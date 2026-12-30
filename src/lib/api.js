@@ -121,6 +121,10 @@ api.interceptors.response.use(
   }
 );
 
+export function getApiErrorCode(error) {
+  return error?.response?.data?.error?.code || null;
+}
+
 export function getApiErrorMessage(error, fallback = "Something went wrong. Please try again.") {
   return (
     error?.response?.data?.error?.message ||

@@ -10,6 +10,7 @@ import {
 } from "lucide-react";
 import { useAuth } from "../context/AuthContext";
 import { api, getApiErrorMessage } from "../lib/api";
+import { addBuyItemToCart } from "../lib/cart";
 import { formatPaise } from "../lib/format";
 import {
   PART_CATEGORY_LABELS,
@@ -127,11 +128,12 @@ export function PartDetailPage() {
     VEHICLE_TYPE_LABELS[part.vehicleType] || part.vehicleType;
   const categoryLabel = PART_CATEGORY_LABELS[part.category] || part.category;
 
-  const handleBuyPlaceholder = () => {
+  const handleBuyClick = () => {
+    addBuyItemToCart(part, 1);
     toast({
-      title: "Added to Buy flow (Preview)",
-      description: `${part.title} — Cart & checkout will be enabled in Step 13.`,
-      variant: "info",
+      title: "Added to cart",
+      description: `${part.title} (Buy) added to your cart.`,
+      variant: "success",
     });
   };
 
@@ -272,7 +274,7 @@ export function PartDetailPage() {
               variant="primary"
               size="lg"
               disabled={stockInfo.isOutOfStock}
-              onClick={handleBuyPlaceholder}
+              onClick={handleBuyClick}
               className="flex-1"
             >
               <ShoppingBag className="h-4 w-4 shrink-0" aria-hidden="true" />

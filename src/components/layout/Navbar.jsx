@@ -9,8 +9,10 @@ import {
   Wrench,
   Package,
   Home,
+  ShoppingCart,
 } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { useCart } from "../../lib/cart";
 import { Badge, Button, Drawer, useToast } from "../ui";
 
 const NAV_ITEMS = [
@@ -30,6 +32,7 @@ function navLinkClass({ isActive }) {
 
 export function Navbar() {
   const { user, isAuthenticated, isAdmin, isBootstrapping, logout } = useAuth();
+  const { itemCount } = useCart();
   const { toast } = useToast();
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
@@ -86,6 +89,27 @@ export function Navbar() {
         </nav>
 
         <div className="hidden md:flex items-center gap-2">
+          <NavLink
+            to="/cart"
+            aria-label={`Cart with ${itemCount} items`}
+            className={({ isActive }) =>
+              [
+                "relative inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+                isActive
+                  ? "border-brand-300 bg-brand-50 text-brand-700"
+                  : "border-border bg-surface text-ink hover:bg-surface-muted",
+              ].join(" ")
+            }
+          >
+            <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+            <span>Cart</span>
+            {itemCount > 0 ? (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                {itemCount}
+              </span>
+            ) : null}
+          </NavLink>
+
           {isBootstrapping ? (
             <div className="h-9 w-28 animate-pulse rounded-lg bg-surface-muted" />
           ) : isAuthenticated ? (
@@ -126,14 +150,29 @@ export function Navbar() {
           )}
         </div>
 
-        <button
-          type="button"
-          onClick={() => setMobileOpen(true)}
-          aria-label="Open navigation menu"
-          className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted md:hidden cursor-pointer"
-        >
-          <Menu className="h-5 w-5" />
-        </button>
+        <div className="flex items-center gap-2 md:hidden">
+          <Link
+            to="/cart"
+            aria-label={`Cart with ${itemCount} items`}
+            className="relative inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium text-ink hover:bg-surface-muted"
+          >
+            <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+            {itemCount > 0 ? (
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+                {itemCount}
+              </span>
+            ) : null}
+          </Link>
+
+          <button
+            type="button"
+            onClick={() => setMobileOpen(true)}
+            aria-label="Open navigation menu"
+            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted cursor-pointer"
+          >
+            <Menu className="h-5 w-5" />
+          </button>
+        </div>
       </div>
 
       <Drawer
@@ -166,6 +205,27 @@ export function Navbar() {
                 </NavLink>
               );
             })}
+
+            <NavLink
+              to="/cart"
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                [
+                  "flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-ink-muted hover:bg-surface-muted hover:text-ink",
+                ].join(" ")
+              }
+            >
+              <span className="flex items-center gap-2.5">
+                <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Cart
+              </span>
+              {itemCount > 0 ? (
+                <Badge variant="brand">{itemCount}</Badge>
+              ) : null}
+            </NavLink>
 
             {isAuthenticated ? (
               <NavLink
@@ -205,6 +265,27 @@ export function Navbar() {
           </div>
 
           <div className="border-t border-border pt-4">
+            <NavLink
+              to="/cart"
+              onClick={() => setMobileOpen(false)}
+              className={({ isActive }) =>
+                [
+                  "flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  isActive
+                    ? "bg-brand-50 text-brand-700"
+                    : "text-ink-muted hover:bg-surface-muted hover:text-ink",
+                ].join(" ")
+              }
+            >
+              <span className="flex items-center gap-2.5">
+                <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
+                Cart
+              </span>
+              {itemCount > 0 ? (
+                <Badge variant="brand">{itemCount}</Badge>
+              ) : null}
+            </NavLink>
+
             {isAuthenticated ? (
               <div className="space-y-3">
                 <div className="rounded-lg bg-canvas p-3">

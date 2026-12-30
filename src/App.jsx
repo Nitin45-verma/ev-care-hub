@@ -9,6 +9,7 @@ import { AdminRoute } from "./routes/AdminRoute";
 import { HomePage } from "./pages/HomePage";
 import { PartsPage } from "./pages/PartsPage";
 import { PartDetailPage } from "./pages/PartDetailPage";
+import { CartPage } from "./pages/CartPage";
 import { AppointmentsPage } from "./pages/AppointmentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
@@ -39,6 +40,7 @@ export function App() {
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/parts" element={<PartsPage />} />
                   <Route path="/parts/:slug" element={<PartDetailPage />} />
+                  <Route path="/cart" element={<CartPage />} />
                   <Route element={<ProtectedRoute />}>
                     <Route path="/appointments" element={<AppointmentsPage />} />
                     <Route path="/account" element={<AccountPage />} />

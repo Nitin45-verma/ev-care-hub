@@ -2,6 +2,7 @@ import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
 import { ShoppingBag, Wrench } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
+import { addBuyItemToCart } from "../../lib/cart";
 import { formatPaise } from "../../lib/format";
 import {
   PART_CATEGORY_LABELS,
@@ -31,11 +32,12 @@ export function PartCard({ part }) {
   const categoryLabel =
     PART_CATEGORY_LABELS[part?.category] || part?.category || "Part";
 
-  const handleBuyPlaceholder = () => {
+  const handleBuyClick = () => {
+    addBuyItemToCart(part, 1);
     toast({
-      title: "Added to Buy flow (Preview)",
-      description: `${part.title} — Cart & checkout will be enabled in Step 13.`,
-      variant: "info",
+      title: "Added to cart",
+      description: `${part.title} (Buy) added to your cart.`,
+      variant: "success",
     });
   };
 
@@ -122,7 +124,7 @@ export function PartCard({ part }) {
                 variant="primary"
                 size="sm"
                 disabled={stockInfo.isOutOfStock}
-                onClick={handleBuyPlaceholder}
+                onClick={handleBuyClick}
                 className="flex-1"
               >
                 <ShoppingBag className="h-3.5 w-3.5 shrink-0" aria-hidden="true" />
