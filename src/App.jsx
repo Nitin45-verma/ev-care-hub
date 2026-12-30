@@ -16,6 +16,8 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { AccountPage } from "./pages/AccountPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { AdminPartsPage } from "./pages/AdminPartsPage";
+import { AdminLayout } from "./components/admin/AdminLayout";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
 const queryClient = new QueryClient({
@@ -49,7 +51,10 @@ export function App() {
                   </Route>
 
                   <Route element={<AdminRoute />}>
-                    <Route path="/admin" element={<AdminDashboardPage />} />
+                    <Route element={<AdminLayout />}>
+                      <Route path="/admin" element={<AdminDashboardPage />} />
+                      <Route path="/admin/parts" element={<AdminPartsPage />} />
+                    </Route>
                   </Route>
 
                   <Route path="*" element={<NotFoundPage />} />
