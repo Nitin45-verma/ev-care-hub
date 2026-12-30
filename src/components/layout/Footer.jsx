@@ -36,7 +36,7 @@ export function Footer() {
               <span className="font-bold text-ink">{centerName}</span>
             </div>
             <p className="text-xs leading-relaxed text-ink-muted">
-              Certified parts, transparent labor, and dedicated service bays for Ola Electric scooters and EV rickshaws.
+              Quality EV spare parts, transparent labor, and dedicated service bays for Ola Electric scooters and EV rickshaws.
             </p>
           </div>
 
@@ -86,7 +86,7 @@ export function Footer() {
 
         <div className="mt-8 border-t border-border pt-4 flex flex-col gap-2 text-xs text-ink-subtle sm:flex-row sm:items-center sm:justify-between">
           <p>© {new Date().getFullYear()} {centerName}. All rights reserved.</p>
-          <p>Ola S1 &amp; EV Rickshaw Specialists</p>
+          <p>Independent EV service center — not affiliated with or endorsed by Ola Electric.</p>
         </div>
       </div>
     </footer>

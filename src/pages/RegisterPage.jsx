@@ -83,7 +83,7 @@ export function RegisterPage() {
           <div>
             <h1 className="text-xl font-bold text-ink">Create account</h1>
             <p className="text-xs text-ink-muted">
-              Book EV service bays and order genuine parts
+              Book EV service bays and order quality EV spare parts
             </p>
           </div>
         </div>

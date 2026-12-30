@@ -2,17 +2,84 @@ import { useEffect } from "react";
 import { Link, useLocation } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import { motion, useReducedMotion } from "framer-motion";
-import { Wrench, Package, ShieldCheck, ArrowRight, BatteryCharging } from "lucide-react";
-import { api } from "../lib/api";
+import {
+  AlertCircle,
+  ArrowRight,
+  BatteryCharging,
+  Bike,
+  CarFront,
+  Package,
+  RotateCcw,
+  ShieldCheck,
+  Sparkles,
+  Tag,
+  Wrench,
+} from "lucide-react";
+import { api, getApiErrorMessage } from "../lib/api";
 import { formatPaise } from "../lib/format";
-import { Badge, Button, Skeleton, useToast } from "../components/ui";
-import { useAuth } from "../context/AuthContext";
+import { PART_IMAGE_FALLBACK, getPartImageUrl } from "../lib/parts";
+import { Badge, Button, Skeleton, SkeletonCard, useToast } from "../components/ui";
+import { PartCard } from "../components/parts/PartCard";
+
+function BannerCard({ banner }) {
+  const imageSrc = getPartImageUrl(banner.imageUrl, "tr=w-1200,f-auto,q-80");
+  const isInternalHref =
+    typeof banner.href === "string" && banner.href.startsWith("/");
+
+  const content = (
+    <div className="group relative overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-shadow hover:shadow-md">
+      <div className="relative aspect-[16/7] w-full overflow-hidden bg-surface-muted sm:aspect-[16/6]">
+        <img
+          src={imageSrc}
+          alt={banner.title || "Service center promotion"}
+          loading="lazy"
+          onError={(e) => {
+            if (e.currentTarget.src !== PART_IMAGE_FALLBACK) {
+              e.currentTarget.src = PART_IMAGE_FALLBACK;
+            }
+          }}
+          className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-[1.02]"
+        />
+        <div className="absolute inset-0 bg-gradient-to-t from-slate-950/80 via-slate-950/30 to-transparent" />
+        <div className="absolute inset-x-0 bottom-0 p-4 text-white sm:p-6">
+          <h3 className="text-base font-bold sm:text-xl">{banner.title}</h3>
+          {banner.subtitle ? (
+            <p className="mt-1 line-clamp-2 text-xs text-slate-200 sm:text-sm">
+              {banner.subtitle}
+            </p>
+          ) : null}
+        </div>
+      </div>
+    </div>
+  );
+
+  if (banner.href) {
+    if (isInternalHref) {
+      return (
+        <Link to={banner.href} className="block">
+          {content}
+        </Link>
+      );
+    }
+    return (
+      <a
+        href={banner.href}
+        target="_blank"
+        rel="noopener noreferrer"
+        className="block"
+      >
+        {content}
+      </a>
+    );
+  }
+
+  return content;
+}
 
 export function HomePage() {
   const prefersReducedMotion = useReducedMotion();
   const location = useLocation();
   const { toast } = useToast();
-  const { isAuthenticated, user } = useAuth();
 
   useEffect(() => {
     if (location.state?.accessDenied) {
@@ -24,7 +91,12 @@ export function HomePage() {
     }
   }, [location.state, toast]);
 
-  const { data: settings, isLoading } = useQuery({
+  const {
+    data: settings,
+    isLoading: isSettingsLoading,
+    isError: isSettingsError,
+    refetch: refetchSettings,
+  } = useQuery({
     queryKey: ["public-settings"],
     queryFn: async () => {
       const res = await api.get("/settings");
@@ -34,8 +106,29 @@ export function HomePage() {
     retry: 1,
   });
 
+  const {
+    data: discountedParts = [],
+    isLoading: isPartsLoading,
+    isError: isPartsError,
+    error: partsError,
+    refetch: refetchParts,
+  } = useQuery({
+    queryKey: ["home-discounted-parts"],
+    queryFn: async () => {
+      const res = await api.get("/parts", {
+        params: { limit: 24, sort: "newest" },
+      });
+      const items = res.data?.data?.items ?? [];
+      return items.filter((part) => part.discountAmount > 0).slice(0, 6);
+    },
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+
+  const banners = Array.isArray(settings?.banners) ? settings.banners : [];
+
   return (
-    <div className="space-y-8">
+    <div className="space-y-10">
       <motion.section
         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
@@ -53,39 +146,198 @@ export function HomePage() {
           </h1>
 
           <p className="text-sm leading-relaxed text-ink-muted sm:text-base">
-            Order genuine EV spare parts for pickup or delivery, or schedule a{" "}
+            Order quality EV spare parts for pickup or delivery, or schedule a{" "}
             <span className="font-medium text-ink">Replace on Center</span>{" "}
             installation slot with transparent labor pricing.
           </p>
 
           <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link to="/parts">
-              <Button variant="primary" size="lg">
-                Browse Parts
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
             <Link to="/appointments">
-              <Button variant="outline" size="lg">
+              <Button variant="primary" size="lg">
+                <Wrench className="h-4 w-4" aria-hidden="true" />
                 Book Service
               </Button>
             </Link>
-            {!isAuthenticated ? (
-              <Link to="/login">
-                <Button variant="ghost" size="lg">
-                  Sign in
-                </Button>
-              </Link>
-            ) : (
-              <Link to="/account">
-                <Button variant="ghost" size="lg">
-                  Hi, {user?.name?.split(" ")[0] || "Rider"}
-                </Button>
-              </Link>
-            )}
+            <Link to="/parts">
+              <Button variant="outline" size="lg">
+                Shop Parts
+                <ArrowRight className="h-4 w-4" aria-hidden="true" />
+              </Button>
+            </Link>
           </div>
         </div>
       </motion.section>
+
+      {isSettingsLoading ? (
+        <section aria-label="Featured promotions" className="grid gap-4 md:grid-cols-2">
+          <Skeleton className="aspect-[16/6] w-full rounded-2xl" />
+          <Skeleton className="aspect-[16/6] w-full rounded-2xl" />
+        </section>
+      ) : isSettingsError ? (
+        <section className="rounded-xl border border-red-200 bg-danger-50 p-4 flex flex-wrap items-center justify-between gap-3">
+          <p className="text-sm text-ink">
+            Could not load service center banners and settings.
+          </p>
+          <Button variant="outline" size="sm" onClick={() => refetchSettings()}>
+            <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+            Retry
+          </Button>
+        </section>
+      ) : banners.length > 0 ? (
+        <section aria-label="Featured promotions" className="space-y-4">
+          <div className="flex items-center justify-between gap-2">
+            <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
+              Featured Updates
+            </h2>
+          </div>
+          <div
+            className={[
+              "grid gap-4",
+              banners.length > 1 ? "md:grid-cols-2" : "grid-cols-1",
+            ].join(" ")}
+          >
+            {banners.map((banner, idx) => (
+              <BannerCard key={banner.id || banner._id || idx} banner={banner} />
+            ))}
+          </div>
+        </section>
+      ) : null}
+
+      <section aria-label="Shop by vehicle category" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
+            Shop by Vehicle
+          </h2>
+          <Link
+            to="/parts"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
+          >
+            View all parts
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <Link
+            to="/parts?vehicleType=OLA_S1"
+            className="group rounded-xl border border-border bg-surface p-5 shadow-card transition-all hover:border-brand-300 hover:shadow-md space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-brand-50 text-brand-600">
+                <Bike className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <ArrowRight
+                className="h-4 w-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-ink">Ola S1 Scooters</h3>
+              <p className="mt-1 text-sm text-ink-muted">
+                Tyres, brake pads, suspension, chargers, and electrical spares compatible with Ola S1 models.
+              </p>
+            </div>
+          </Link>
+
+          <Link
+            to="/parts?vehicleType=EV_RICKSHAW"
+            className="group rounded-xl border border-border bg-surface p-5 shadow-card transition-all hover:border-brand-300 hover:shadow-md space-y-3"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-info-50 text-info-700">
+                <CarFront className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <ArrowRight
+                className="h-4 w-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-ink">EV Rickshaws</h3>
+              <p className="mt-1 text-sm text-ink-muted">
+                Heavy-duty controllers, motors, batteries, and suspension components for commercial e-rickshaws.
+              </p>
+            </div>
+          </Link>
+
+          <Link
+            to="/parts?vehicleType=UNIVERSAL"
+            className="group rounded-xl border border-border bg-surface p-5 shadow-card transition-all hover:border-brand-300 hover:shadow-md space-y-3 sm:col-span-2 lg:col-span-1"
+          >
+            <div className="flex items-center justify-between">
+              <div className="flex h-11 w-11 items-center justify-center rounded-lg bg-surface-muted text-ink">
+                <Sparkles className="h-5 w-5" aria-hidden="true" />
+              </div>
+              <ArrowRight
+                className="h-4 w-4 text-ink-subtle transition-transform group-hover:translate-x-0.5 group-hover:text-brand-600"
+                aria-hidden="true"
+              />
+            </div>
+            <div>
+              <h3 className="text-base font-semibold text-ink">Universal EV Parts</h3>
+              <p className="mt-1 text-sm text-ink-muted">
+                Service kits, fasteners, bulbs, and multi-fitment accessories across EV platforms.
+              </p>
+            </div>
+          </Link>
+        </div>
+      </section>
+
+      <section aria-label="Discounted spare parts" className="space-y-4">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div className="flex items-center gap-2">
+            <Tag className="h-5 w-5 text-brand-600" aria-hidden="true" />
+            <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
+              Discounted Parts
+            </h2>
+          </div>
+          <Link
+            to="/parts"
+            className="inline-flex items-center gap-1 text-sm font-medium text-brand-700 hover:text-brand-800"
+          >
+            Shop all parts
+            <ArrowRight className="h-4 w-4" aria-hidden="true" />
+          </Link>
+        </div>
+
+        {isPartsLoading ? (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <SkeletonCard key={idx} />
+            ))}
+          </div>
+        ) : isPartsError ? (
+          <div className="rounded-xl border border-red-200 bg-danger-50 p-6 text-center space-y-3">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-danger-600 shadow-sm">
+              <AlertCircle className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm text-ink-muted">
+              {getApiErrorMessage(partsError, "Could not load discounted parts.")}
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetchParts()}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Try again
+            </Button>
+          </div>
+        ) : discountedParts.length === 0 ? (
+          <div className="rounded-xl border border-border bg-surface p-6 text-center shadow-card space-y-3">
+            <p className="text-sm text-ink-muted">
+              No discounted parts are active right now. Explore our full catalog for all available spares.
+            </p>
+            <Link to="/parts">
+              <Button variant="outline" size="sm">
+                Browse Parts Store
+              </Button>
+            </Link>
+          </div>
+        ) : (
+          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+            {discountedParts.map((part) => (
+              <PartCard key={part.id || part._id || part.slug} part={part} />
+            ))}
+          </div>
+        )}
+      </section>
 
       <section className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
         <div className="rounded-xl border border-border bg-surface p-5 shadow-card space-y-2">
@@ -104,7 +356,7 @@ export function HomePage() {
           </div>
           <h2 className="text-base font-semibold text-ink">Live Bay Capacity</h2>
           <p className="text-sm text-ink-muted">
-            {isLoading ? (
+            {isSettingsLoading ? (
               <Skeleton className="mt-1 h-4 w-44" />
             ) : (
               <>
@@ -122,7 +374,7 @@ export function HomePage() {
           </div>
           <h2 className="text-base font-semibold text-ink">Transparent Pricing</h2>
           <p className="text-sm text-ink-muted">
-            {isLoading ? (
+            {isSettingsLoading ? (
               <Skeleton className="mt-1 h-4 w-48" />
             ) : (
               <>

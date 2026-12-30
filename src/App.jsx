@@ -7,6 +7,8 @@ import { AppLayout } from "./components/layout/AppLayout";
 import { ProtectedRoute } from "./routes/ProtectedRoute";
 import { AdminRoute } from "./routes/AdminRoute";
 import { HomePage } from "./pages/HomePage";
+import { PartsPage } from "./pages/PartsPage";
+import { PartDetailPage } from "./pages/PartDetailPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { AccountPage } from "./pages/AccountPage";
@@ -35,15 +37,8 @@ export function App() {
                   <Route path="/" element={<HomePage />} />
                   <Route path="/login" element={<LoginPage />} />
                   <Route path="/register" element={<RegisterPage />} />
-                  <Route
-                    path="/parts"
-                    element={
-                      <ComingSoonPage
-                        title="Spare Parts Store"
-                        description="Parts catalog, Buy & Replace-on-Center actions will be built in the next step."
-                      />
-                    }
-                  />
+                  <Route path="/parts" element={<PartsPage />} />
+                  <Route path="/parts/:slug" element={<PartDetailPage />} />
                   <Route
                     path="/appointments"
                     element={
