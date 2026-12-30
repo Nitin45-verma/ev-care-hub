@@ -22,6 +22,32 @@ function rupeesToPaise(value) {
   return Math.round(num * 100);
 }
 
+function formatSkuInput(value, { trimTrailing = false } = {}) {
+  let next = String(value ?? "")
+    .toUpperCase()
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^A-Z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-+/, "");
+  if (trimTrailing) {
+    next = next.replace(/-+$/, "");
+  }
+  return next;
+}
+
+function formatSlugInput(value, { trimTrailing = false } = {}) {
+  let next = String(value ?? "")
+    .toLowerCase()
+    .replace(/[\s_]+/g, "-")
+    .replace(/[^a-z0-9-]/g, "")
+    .replace(/-+/g, "-")
+    .replace(/^-+/, "");
+  if (trimTrailing) {
+    next = next.replace(/-+$/, "");
+  }
+  return next;
+}
+
 function buildInitialState(part) {
   if (!part) {
     return {
@@ -174,11 +200,14 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
     const quantity = Number.parseInt(form.quantity, 10);
     const lowStockThreshold = Number.parseInt(form.lowStockThreshold, 10);
 
+    const cleanSku = formatSkuInput(form.sku, { trimTrailing: true });
+    const cleanSlug = formatSlugInput(form.slug, { trimTrailing: true });
+
     if (!form.title.trim() || form.title.trim().length < 2) {
       setFormError("Title must be at least 2 characters.");
       return;
     }
-    if (!form.sku.trim()) {
+    if (!cleanSku) {
       setFormError("SKU is required (uppercase letters, numbers, hyphens).");
       return;
     }
@@ -222,7 +251,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
 
     const payload = {
       title: form.title.trim(),
-      sku: form.sku.trim().toUpperCase(),
+      sku: cleanSku,
       category: form.category,
       vehicleType: form.vehicleType,
       description: form.description.trim(),
@@ -237,8 +266,8 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
       images: form.images,
     };
 
-    if (form.slug.trim()) {
-      payload.slug = form.slug.trim().toLowerCase();
+    if (cleanSlug) {
+      payload.slug = cleanSlug;
     }
 
     setIsSaving(true);
@@ -291,8 +320,12 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
           <Input
             label="SKU"
             value={form.sku}
-            onChange={(e) => setField("sku", e.target.value.toUpperCase())}
+            onChange={(e) => setField("sku", formatSkuInput(e.target.value))}
+            onBlur={() =>
+              setField("sku", formatSkuInput(form.sku, { trimTrailing: true }))
+            }
             placeholder="EC-TYR-002"
+            helperText="Uppercase letters, numbers, and hyphens (e.g. EC-TYR-002)."
             required
           />
         </div>
@@ -335,8 +368,12 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
           <Input
             label="Slug (optional)"
             value={form.slug}
-            onChange={(e) => setField("slug", e.target.value)}
+            onChange={(e) => setField("slug", formatSlugInput(e.target.value))}
+            onBlur={() =>
+              setField("slug", formatSlugInput(form.slug, { trimTrailing: true }))
+            }
             placeholder="auto-generated"
+            helperText="Lowercase kebab-case (e.g. ola-s1-rear-tyre). Leave blank to auto-generate."
           />
         </div>
 
