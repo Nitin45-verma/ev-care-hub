@@ -7,6 +7,7 @@ export function Drawer({
   onClose,
   title,
   side = "right",
+  maxWidthClass = "max-w-xs",
   children,
 }) {
   const prefersReducedMotion = useReducedMotion();
@@ -60,7 +61,8 @@ export function Drawer({
               ease: "easeOut",
             }}
             className={[
-              "relative z-10 flex h-full w-full max-w-xs flex-col border-border bg-surface shadow-overlay",
+              "relative z-10 flex h-full w-full flex-col border-border bg-surface shadow-overlay",
+              maxWidthClass,
               isLeft ? "mr-auto border-r" : "ml-auto border-l",
             ].join(" ")}
           >

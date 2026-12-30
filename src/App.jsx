@@ -9,11 +9,11 @@ import { AdminRoute } from "./routes/AdminRoute";
 import { HomePage } from "./pages/HomePage";
 import { PartsPage } from "./pages/PartsPage";
 import { PartDetailPage } from "./pages/PartDetailPage";
+import { AppointmentsPage } from "./pages/AppointmentsPage";
 import { LoginPage } from "./pages/LoginPage";
 import { RegisterPage } from "./pages/RegisterPage";
 import { AccountPage } from "./pages/AccountPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
-import { ComingSoonPage } from "./pages/ComingSoonPage";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
 const queryClient = new QueryClient({
@@ -39,17 +39,8 @@ export function App() {
                   <Route path="/register" element={<RegisterPage />} />
                   <Route path="/parts" element={<PartsPage />} />
                   <Route path="/parts/:slug" element={<PartDetailPage />} />
-                  <Route
-                    path="/appointments"
-                    element={
-                      <ComingSoonPage
-                        title="Service Appointment Booking"
-                        description="Live slot picker and vehicle service booking will be built in the next step."
-                      />
-                    }
-                  />
-
                   <Route element={<ProtectedRoute />}>
+                    <Route path="/appointments" element={<AppointmentsPage />} />
                     <Route path="/account" element={<AccountPage />} />
                   </Route>
 

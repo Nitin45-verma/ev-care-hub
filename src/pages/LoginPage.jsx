@@ -18,7 +18,13 @@ export function LoginPage() {
   const [formError, setFormError] = useState("");
   const [isSubmitting, setIsSubmitting] = useState(false);
 
-  const from = location.state?.from?.pathname || "/";
+  const fromState = location.state?.from;
+  const from =
+    typeof fromState === "string"
+      ? fromState
+      : fromState
+        ? `${fromState.pathname || "/"}${fromState.search || ""}`
+        : "/";
 
   if (!isBootstrapping && isAuthenticated) {
     return <Navigate to={from} replace />;

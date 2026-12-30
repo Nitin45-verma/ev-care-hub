@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Link, useParams } from "react-router-dom";
+import { Link, useLocation, useNavigate, useParams } from "react-router-dom";
 import { useQuery } from "@tanstack/react-query";
 import {
   AlertCircle,
@@ -8,6 +8,7 @@ import {
   ShoppingBag,
   Wrench,
 } from "lucide-react";
+import { useAuth } from "../context/AuthContext";
 import { api, getApiErrorMessage } from "../lib/api";
 import { formatPaise } from "../lib/format";
 import {
@@ -19,11 +20,16 @@ import {
   getStockBadgeInfo,
 } from "../lib/parts";
 import { Badge, Button, Skeleton, useToast } from "../components/ui";
+import { ReplaceOnCenterDrawer } from "../components/parts/ReplaceOnCenterDrawer";
 
 export function PartDetailPage() {
   const { slug } = useParams();
   const { toast } = useToast();
+  const { isAuthenticated } = useAuth();
+  const navigate = useNavigate();
+  const location = useLocation();
   const [selectedImageIndex, setSelectedImageIndex] = useState(0);
+  const [drawerOpen, setDrawerOpen] = useState(false);
 
   useEffect(() => {
     setSelectedImageIndex(0);
@@ -129,12 +135,17 @@ export function PartDetailPage() {
     });
   };
 
-  const handleReplacePlaceholder = () => {
-    toast({
-      title: "Replace on Center (Preview)",
-      description: `${part.title} — Center slot booking will be enabled in Steps 12–13.`,
-      variant: "info",
-    });
+  const handleReplaceClick = () => {
+    if (!isAuthenticated) {
+      toast({
+        title: "Sign in required",
+        description: "Please sign in to schedule Replace on Center.",
+        variant: "info",
+      });
+      navigate("/login", { state: { from: location } });
+      return;
+    }
+    setDrawerOpen(true);
   };
 
   return (
@@ -273,7 +284,7 @@ export function PartDetailPage() {
                 variant="outline"
                 size="lg"
                 disabled={stockInfo.isOutOfStock}
-                onClick={handleReplacePlaceholder}
+                onClick={handleReplaceClick}
                 className="flex-1"
               >
                 <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
@@ -283,6 +294,12 @@ export function PartDetailPage() {
           </div>
         </div>
       </div>
+
+      <ReplaceOnCenterDrawer
+        part={part}
+        isOpen={drawerOpen}
+        onClose={() => setDrawerOpen(false)}
+      />
     </div>
   );
 }
