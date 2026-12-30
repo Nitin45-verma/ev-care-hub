@@ -126,9 +126,49 @@ export function HomePage() {
   });
 
   const banners = Array.isArray(settings?.banners) ? settings.banners : [];
+  const announcements = Array.isArray(settings?.announcements)
+    ? settings.announcements
+    : [];
 
   return (
     <div className="space-y-10">
+      {announcements.length > 0 ? (
+        <section aria-label="Center announcements" className="space-y-2">
+          {announcements.map((ann, idx) => (
+            <div
+              key={ann.id || idx}
+              className="flex flex-wrap items-center justify-between gap-2 rounded-xl border border-brand-200 bg-brand-50 px-4 py-2.5 text-sm text-brand-900"
+            >
+              <div className="flex flex-wrap items-center gap-2">
+                <Badge variant="brand">Announcement</Badge>
+                <span className="font-semibold">{ann.title}</span>
+                {ann.message ? (
+                  <span className="text-xs text-brand-800">{ann.message}</span>
+                ) : null}
+              </div>
+              {ann.href ? (
+                ann.href.startsWith("/") ? (
+                  <Link
+                    to={ann.href}
+                    className="text-xs font-semibold text-brand-700 underline hover:text-brand-900"
+                  >
+                    View →
+                  </Link>
+                ) : (
+                  <a
+                    href={ann.href}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-xs font-semibold text-brand-700 underline hover:text-brand-900"
+                  >
+                    View →
+                  </a>
+                )
+              ) : null}
+            </div>
+          ))}
+        </section>
+      ) : null}
       <motion.section
         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}

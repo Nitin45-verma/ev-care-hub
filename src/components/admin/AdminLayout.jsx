@@ -2,16 +2,22 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   ArrowLeft,
+  CalendarClock,
   LayoutDashboard,
   Menu,
   Package,
+  Receipt,
+  Settings,
   ShieldCheck,
 } from "lucide-react";
 import { Button, Drawer } from "../ui";
 
 const ADMIN_NAV_ITEMS = [
   { to: "/admin", label: "Dashboard", icon: LayoutDashboard, end: true },
+  { to: "/admin/bookings", label: "Bookings & Bays", icon: CalendarClock },
+  { to: "/admin/orders", label: "Orders & Payments", icon: Receipt },
   { to: "/admin/parts", label: "Parts Inventory", icon: Package },
+  { to: "/admin/settings", label: "Settings CMS", icon: Settings },
 ];
 
 function sidebarLinkClass({ isActive }) {

@@ -16,7 +16,10 @@ import { RegisterPage } from "./pages/RegisterPage";
 import { AccountPage } from "./pages/AccountPage";
 import { OrderDetailPage } from "./pages/OrderDetailPage";
 import { AdminDashboardPage } from "./pages/AdminDashboardPage";
+import { AdminBookingsPage } from "./pages/AdminBookingsPage";
+import { AdminOrdersPage } from "./pages/AdminOrdersPage";
 import { AdminPartsPage } from "./pages/AdminPartsPage";
+import { AdminSettingsPage } from "./pages/AdminSettingsPage";
 import { AdminLayout } from "./components/admin/AdminLayout";
 import { NotFoundPage } from "./pages/NotFoundPage";
 
@@ -53,7 +56,10 @@ export function App() {
                   <Route element={<AdminRoute />}>
                     <Route element={<AdminLayout />}>
                       <Route path="/admin" element={<AdminDashboardPage />} />
+                      <Route path="/admin/bookings" element={<AdminBookingsPage />} />
+                      <Route path="/admin/orders" element={<AdminOrdersPage />} />
                       <Route path="/admin/parts" element={<AdminPartsPage />} />
+                      <Route path="/admin/settings" element={<AdminSettingsPage />} />
                     </Route>
                   </Route>
 

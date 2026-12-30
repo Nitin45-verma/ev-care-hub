@@ -188,7 +188,15 @@ export function AdminDashboardPage() {
             <h2 className="text-base font-bold text-ink">
               Pending Appointments
             </h2>
-            <Badge variant="info">{pendingItems.length} shown</Badge>
+            <div className="flex items-center gap-2">
+              <Badge variant="info">{pendingItems.length} shown</Badge>
+              <Link
+                to="/admin/bookings"
+                className="text-xs font-semibold text-brand-700 hover:text-brand-900"
+              >
+                Manage Bookings →
+              </Link>
+            </div>
           </div>
 
           {isLoading ? (
@@ -234,7 +242,15 @@ export function AdminDashboardPage() {
           <h2 className="text-base font-bold text-ink">
             Today&apos;s Replace-at-Center Queue
           </h2>
-          <Badge variant="brand">{replacementQueue.length} jobs</Badge>
+          <div className="flex items-center gap-2">
+            <Badge variant="brand">{replacementQueue.length} jobs</Badge>
+            <Link
+              to="/admin/orders"
+              className="text-xs font-semibold text-brand-700 hover:text-brand-900"
+            >
+              Manage Orders →
+            </Link>
+          </div>
         </div>
 
         {isLoading ? (
