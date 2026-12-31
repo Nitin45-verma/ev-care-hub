@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
@@ -30,14 +31,16 @@ export function Drawer({
     };
   }, [isOpen, onClose]);
 
+  if (typeof document === "undefined") return null;
+
   const isLeft = side === "left";
   const hiddenX = isLeft ? "-100%" : "100%";
 
-  return (
+  return createPortal(
     <AnimatePresence>
       {isOpen ? (
         <div
-          className="fixed inset-0 z-50 flex"
+          className="fixed inset-0 z-50 flex h-dvh"
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? "drawer-title" : undefined}
@@ -61,12 +64,12 @@ export function Drawer({
               ease: "easeOut",
             }}
             className={[
-              "relative z-10 flex h-full w-full flex-col border-border bg-surface shadow-overlay",
+              "relative z-10 flex h-full max-h-dvh w-full flex-col border-border bg-surface shadow-overlay",
               maxWidthClass,
               isLeft ? "mr-auto border-r" : "ml-auto border-l",
             ].join(" ")}
           >
-            <div className="flex items-center justify-between border-b border-border px-4 py-3.5">
+            <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5">
               {title ? (
                 <h2 id="drawer-title" className="text-base font-semibold text-ink">
                   {title}
@@ -84,10 +87,13 @@ export function Drawer({
               </button>
             </div>
 
-            <div className="flex-1 overflow-y-auto p-4">{children}</div>
+            <div className="min-h-0 flex-1 overflow-y-auto overscroll-contain p-4">
+              {children}
+            </div>
           </motion.aside>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }

@@ -1,4 +1,5 @@
 import { useEffect } from "react";
+import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
 
@@ -36,11 +37,13 @@ export function Modal({
     };
   }, [isOpen, onClose]);
 
-  return (
+  if (typeof document === "undefined") return null;
+
+  return createPortal(
     <AnimatePresence>
       {isOpen ? (
         <div
-          className="fixed inset-0 z-50 flex items-center justify-center p-4"
+          className="fixed inset-0 z-50 flex items-center justify-center overflow-y-auto p-3 sm:p-4"
           role="dialog"
           aria-modal="true"
           aria-labelledby={title ? "modal-title" : undefined}
@@ -68,12 +71,12 @@ export function Modal({
             }
             transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
             className={[
-              "relative z-10 w-full rounded-xl border border-border bg-surface p-5 shadow-overlay",
+              "relative z-10 flex max-h-[calc(100dvh-1.5rem)] w-full flex-col rounded-xl border border-border bg-surface p-4 shadow-overlay sm:max-h-[calc(100dvh-2rem)] sm:p-5",
               SIZE_CLASSES[size] || SIZE_CLASSES.md,
             ].join(" ")}
           >
-            <div className="flex items-start justify-between gap-3">
-              <div>
+            <div className="flex shrink-0 items-start justify-between gap-3">
+              <div className="min-w-0">
                 {title ? (
                   <h2 id="modal-title" className="text-base font-semibold text-ink">
                     {title}
@@ -88,16 +91,19 @@ export function Modal({
                 type="button"
                 onClick={onClose}
                 aria-label="Close dialog"
-                className="rounded-lg p-1.5 text-ink-subtle hover:bg-surface-muted hover:text-ink transition-colors cursor-pointer"
+                className="shrink-0 rounded-lg p-1.5 text-ink-subtle hover:bg-surface-muted hover:text-ink transition-colors cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
-            <div className="mt-4">{children}</div>
+            <div className="mt-4 min-h-0 flex-1 overflow-y-auto overscroll-contain">
+              {children}
+            </div>
           </motion.div>
         </div>
       ) : null}
-    </AnimatePresence>
+    </AnimatePresence>,
+    document.body
   );
 }
