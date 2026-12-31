@@ -8,8 +8,8 @@ import {
   Package,
   Receipt,
   Settings,
-  ShieldCheck,
 } from "lucide-react";
+import { BRAND_NAME } from "../../lib/shop";
 import { Button, Drawer } from "../ui";
 
 const ADMIN_NAV_ITEMS = [
@@ -33,14 +33,16 @@ function SidebarContent({ onNavigate }) {
   return (
     <div className="flex h-full flex-col justify-between gap-6">
       <div className="space-y-4">
-        <div className="flex items-center gap-2 px-2">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-            <ShieldCheck className="h-4 w-4" aria-hidden="true" />
-          </span>
+        <div className="flex items-center gap-2.5 px-2">
+          <img
+            src="/brand/logo-mark.png"
+            alt=""
+            className="h-9 w-9 shrink-0 rounded-lg object-contain"
+          />
           <div className="min-w-0">
-            <p className="truncate text-sm font-bold text-ink">Admin Panel</p>
+            <p className="truncate text-sm font-bold text-navy">{BRAND_NAME}</p>
             <p className="truncate text-[11px] text-ink-subtle">
-              EV Care &amp; Parts Hub
+              Admin Panel
             </p>
           </div>
         </div>
@@ -85,9 +87,13 @@ export function AdminLayout() {
     <div className="flex flex-col gap-5 lg:flex-row lg:items-start lg:gap-6">
       {/* Mobile admin header bar (360px+) */}
       <div className="flex items-center justify-between rounded-xl border border-border bg-surface px-3.5 py-2.5 shadow-card lg:hidden">
-        <div className="flex items-center gap-2">
-          <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden="true" />
-          <span className="text-sm font-bold text-ink">Admin Panel</span>
+        <div className="flex min-w-0 items-center gap-2">
+          <img
+            src="/brand/logo-mark.png"
+            alt=""
+            className="h-7 w-7 shrink-0 rounded-md object-contain"
+          />
+          <span className="truncate text-sm font-bold text-navy">{BRAND_NAME}</span>
         </div>
         <Button
           variant="secondary"

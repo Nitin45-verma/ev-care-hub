@@ -493,7 +493,7 @@ export function CartPage() {
         key: active.razorpay.keyId,
         amount: active.razorpay.amount,
         currency: active.razorpay.currency || "INR",
-        name: "EV Care & Parts Hub",
+        name: "ElectroFix EV Care",
         description: `Order ${active.order.orderNumber}`,
         order_id: active.razorpay.orderId,
         prefill: {
@@ -502,7 +502,10 @@ export function CartPage() {
           contact: user?.phone || shippingAddress.phone || "",
         },
         theme: {
-          color: "#059669",
+          color:
+            getComputedStyle(document.documentElement)
+              .getPropertyValue("--color-brand-600")
+              .trim() || "currentColor",
         },
         handler: (response) => {
           verifyPaymentWithServer({
@@ -1300,7 +1303,7 @@ export function CartPage() {
                       onChange={(e) =>
                         setShippingAddress((p) => ({ ...p, phone: e.target.value }))
                       }
-                      placeholder="9876543210"
+                      placeholder="9529948612"
                       required
                     />
                   </div>
@@ -1347,7 +1350,7 @@ export function CartPage() {
                           postalCode: e.target.value,
                         }))
                       }
-                      placeholder="560001"
+                      placeholder="302012"
                       required
                     />
                   </div>

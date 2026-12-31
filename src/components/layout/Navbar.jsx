@@ -2,7 +2,6 @@ import { useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
 import {
   Menu,
-  Zap,
   User,
   ShieldCheck,
   LogOut,
@@ -11,6 +10,7 @@ import {
   Home,
   ShoppingCart,
 } from "lucide-react";
+import { BRAND_NAME } from "../../lib/shop";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../lib/cart";
 import { Badge, Button, Drawer, useToast } from "../ui";
@@ -59,13 +59,15 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Link
           to="/"
-          className="flex min-w-0 items-center gap-2 text-ink focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg"
+          className="flex min-w-0 items-center gap-2 text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg"
         >
-          <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-brand-600 text-white shadow-sm">
-            <Zap className="h-5 w-5" aria-hidden="true" />
-          </span>
-          <span className="truncate text-sm font-bold tracking-tight sm:text-base">
-            EV Care &amp; Parts Hub
+          <img
+            src="/brand/logo-mark.png"
+            alt=""
+            className="h-9 w-9 shrink-0 rounded-lg object-contain"
+          />
+          <span className="truncate text-sm font-bold tracking-tight text-navy sm:text-base">
+            {BRAND_NAME}
           </span>
         </Link>
 

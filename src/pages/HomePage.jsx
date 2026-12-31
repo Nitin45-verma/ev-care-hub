@@ -8,7 +8,11 @@ import {
   BatteryCharging,
   Bike,
   CarFront,
+  MapPin,
+  MessageCircle,
+  Navigation,
   Package,
+  Phone,
   RotateCcw,
   ShieldCheck,
   Sparkles,
@@ -18,6 +22,16 @@ import {
 import { api, getApiErrorMessage } from "../lib/api";
 import { formatPaise } from "../lib/format";
 import { PART_IMAGE_FALLBACK, getPartImageUrl } from "../lib/parts";
+import {
+  BRAND_NAME,
+  DEFAULT_SHOP,
+  buildMapsUrl,
+  formatFullAddress,
+  formatIndianPhone,
+  formatTime12h,
+  toTelHref,
+  toWhatsAppHref,
+} from "../lib/shop";
 import { Badge, Button, Skeleton, SkeletonCard, useToast } from "../components/ui";
 import { PartCard } from "../components/parts/PartCard";
 
@@ -129,6 +143,18 @@ export function HomePage() {
   const announcements = Array.isArray(settings?.announcements)
     ? settings.announcements
     : [];
+  const centerName = settings?.centerName || BRAND_NAME;
+  const primaryPhone = settings?.phone || DEFAULT_SHOP.phone;
+  const shopAddress = formatFullAddress(settings?.address);
+  const openTime = formatTime12h(
+    settings?.operatingHours?.open || DEFAULT_SHOP.operatingHours.open
+  );
+  const closeTime = formatTime12h(
+    settings?.operatingHours?.close || DEFAULT_SHOP.operatingHours.close
+  );
+  const mapsHref = buildMapsUrl(settings);
+  const telHref = toTelHref(primaryPhone);
+  const whatsappHref = toWhatsAppHref(primaryPhone);
 
   return (
     <div className="space-y-10">
@@ -173,37 +199,84 @@ export function HomePage() {
         initial={prefersReducedMotion ? false : { opacity: 0, y: 12 }}
         animate={{ opacity: 1, y: 0 }}
         transition={{ duration: prefersReducedMotion ? 0 : 0.25 }}
-        className="relative overflow-hidden rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-10"
+        className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
       >
-        <div className="max-w-2xl space-y-4">
-          <Badge variant="brand">
-            <BatteryCharging className="h-3.5 w-3.5" aria-hidden="true" />
-            Ola S1 &amp; EV Rickshaw Service Center
-          </Badge>
+        <div className="grid items-stretch lg:grid-cols-2">
+          <div className="flex flex-col justify-center space-y-4 p-5 sm:p-8 lg:p-10">
+            <Badge variant="accent" className="w-fit">
+              <BatteryCharging className="h-3.5 w-3.5" aria-hidden="true" />
+              Ola S1 &amp; EV Rickshaw Service Center
+            </Badge>
 
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-4xl">
-            {settings?.centerName || "EV Care & Parts Hub"}
-          </h1>
+            <h1 className="text-2xl font-bold tracking-tight text-navy sm:text-4xl">
+              {centerName}
+            </h1>
 
-          <p className="text-sm leading-relaxed text-ink-muted sm:text-base">
-            Order quality EV spare parts for pickup or delivery, or schedule a{" "}
-            <span className="font-medium text-ink">Replace on Center</span>{" "}
-            installation slot with transparent labor pricing.
-          </p>
+            <p className="text-sm leading-relaxed text-ink-muted sm:text-base">
+              Order EV spare parts for pickup or delivery, or schedule a{" "}
+              <span className="font-semibold text-navy">Replace on Center</span>{" "}
+              installation slot with upfront labor pricing.
+            </p>
 
-          <div className="flex flex-wrap items-center gap-3 pt-1">
-            <Link to="/appointments">
-              <Button variant="primary" size="lg">
-                <Wrench className="h-4 w-4" aria-hidden="true" />
-                Book Service
-              </Button>
-            </Link>
-            <Link to="/parts">
-              <Button variant="outline" size="lg">
-                Shop Parts
-                <ArrowRight className="h-4 w-4" aria-hidden="true" />
-              </Button>
-            </Link>
+            <p className="flex items-start gap-1.5 text-xs text-ink-muted">
+              <MapPin className="mt-0.5 h-3.5 w-3.5 shrink-0 text-accent" aria-hidden="true" />
+              <span>
+                {shopAddress} · Open {openTime} – {closeTime}
+              </span>
+            </p>
+
+            <div className="flex flex-wrap items-center gap-2.5 pt-1">
+              <Link to="/appointments">
+                <Button variant="primary" size="lg">
+                  <Wrench className="h-4 w-4" aria-hidden="true" />
+                  Book Service
+                </Button>
+              </Link>
+              <Link to="/parts">
+                <Button variant="outline" size="lg">
+                  Shop Parts
+                  <ArrowRight className="h-4 w-4" aria-hidden="true" />
+                </Button>
+              </Link>
+            </div>
+
+            <div className="flex flex-wrap items-center gap-2 border-t border-border pt-3">
+              <a href={telHref}>
+                <Button variant="accent" size="sm">
+                  <Phone className="h-3.5 w-3.5" aria-hidden="true" />
+                  Call {formatIndianPhone(primaryPhone)}
+                </Button>
+              </a>
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="secondary" size="sm">
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  WhatsApp
+                </Button>
+              </a>
+              <a
+                href={mapsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+              >
+                <Button variant="outline" size="sm">
+                  <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                  Directions
+                </Button>
+              </a>
+            </div>
+          </div>
+
+          <div className="relative aspect-[4/3] w-full overflow-hidden bg-navy lg:aspect-auto lg:min-h-[340px]">
+            <img
+              src="/brand/shop.jpg"
+              alt={`${centerName} service center in Jhotwara, Jaipur`}
+              className="h-full w-full object-cover"
+            />
+            <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/30 via-transparent to-transparent" />
           </div>
         </div>
       </motion.section>
@@ -245,7 +318,7 @@ export function HomePage() {
 
       <section aria-label="Shop by vehicle category" className="space-y-4">
         <div className="flex flex-wrap items-center justify-between gap-2">
-          <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
+          <h2 className="text-lg font-bold tracking-tight text-navy sm:text-xl">
             Shop by Vehicle
           </h2>
           <Link
@@ -327,7 +400,7 @@ export function HomePage() {
         <div className="flex flex-wrap items-center justify-between gap-2">
           <div className="flex items-center gap-2">
             <Tag className="h-5 w-5 text-brand-600" aria-hidden="true" />
-            <h2 className="text-lg font-bold tracking-tight text-ink sm:text-xl">
+            <h2 className="text-lg font-bold tracking-tight text-navy sm:text-xl">
               Discounted Parts
             </h2>
           </div>
@@ -401,8 +474,7 @@ export function HomePage() {
             ) : (
               <>
                 {settings?.slotCapacity ?? 2} concurrent service bays available per hourly slot (
-                {settings?.operatingHours?.open || "09:00"} –{" "}
-                {settings?.operatingHours?.close || "18:00"}).
+                {openTime} – {closeTime}).
               </>
             )}
           </p>

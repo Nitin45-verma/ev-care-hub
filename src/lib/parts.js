@@ -35,8 +35,8 @@ export const PART_IMAGE_FALLBACK =
     `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 600 400" fill="none">
       <rect width="600" height="400" fill="#f1f5f9"/>
       <rect x="24" y="24" width="552" height="352" rx="16" fill="#ffffff" stroke="#e2e8f0" stroke-width="2"/>
-      <circle cx="300" cy="176" r="44" fill="#ecfdf5" stroke="#a7f3d0" stroke-width="2"/>
-      <path d="M304 152l-18 26h14l-4 22 18-26h-14l4-22z" fill="#059669"/>
+      <circle cx="300" cy="176" r="44" fill="#eef4ff" stroke="#b3ccff" stroke-width="2"/>
+      <path d="M304 152l-18 26h14l-4 22 18-26h-14l4-22z" fill="#0040a8"/>
       <text x="300" y="252" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="16" font-weight="600" fill="#475569">EV Spare Part</text>
       <text x="300" y="276" text-anchor="middle" font-family="system-ui, -apple-system, sans-serif" font-size="13" fill="#64748b">Image unavailable</text>
     </svg>`

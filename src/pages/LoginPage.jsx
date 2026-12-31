@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useLocation, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail, Zap } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail } from "lucide-react";
+import { BRAND_NAME } from "../lib/shop";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/api";
 import { Button, Input, useToast } from "../components/ui";
@@ -68,14 +69,18 @@ export function LoginPage() {
   return (
     <div className="mx-auto max-w-md py-4 sm:py-8">
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
-        <div className="mb-6 flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <Zap className="h-5 w-5" aria-hidden="true" />
-          </span>
+        <div className="mb-6 flex flex-col items-center text-center gap-3">
+          <div className="rounded-xl bg-white p-2">
+            <img
+              src="/brand/logo-full.png"
+              alt={BRAND_NAME}
+              className="h-20 w-auto object-contain"
+            />
+          </div>
           <div>
-            <h1 className="text-xl font-bold text-ink">Sign in</h1>
+            <h1 className="text-xl font-bold text-navy">Sign in</h1>
             <p className="text-xs text-ink-muted">
-              Access your EV Care &amp; Parts Hub account
+              Access your {BRAND_NAME} account
             </p>
           </div>
         </div>
@@ -138,7 +143,7 @@ export function LoginPage() {
         </form>
 
         <p className="mt-5 text-center text-sm text-ink-muted">
-          New to EV Care &amp; Parts Hub?{" "}
+          New to {BRAND_NAME}?{" "}
           <Link
             to="/register"
             className="font-semibold text-brand-600 hover:text-brand-700"

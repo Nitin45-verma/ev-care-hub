@@ -1,8 +1,36 @@
-import { Outlet } from "react-router-dom";
+import { useEffect } from "react";
+import { Outlet, useLocation } from "react-router-dom";
+import { BRAND_NAME } from "../../lib/shop";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 
+function getPageTitle(pathname) {
+  if (pathname === "/") {
+    return `${BRAND_NAME} — Ola Electric & EV Rickshaw Service Center`;
+  }
+  if (pathname === "/parts") return `Parts Store | ${BRAND_NAME}`;
+  if (pathname.startsWith("/parts/")) return `Part Details | ${BRAND_NAME}`;
+  if (pathname === "/cart") return `Cart & Checkout | ${BRAND_NAME}`;
+  if (pathname === "/appointments") return `Book Service | ${BRAND_NAME}`;
+  if (pathname === "/login") return `Sign In | ${BRAND_NAME}`;
+  if (pathname === "/register") return `Create Account | ${BRAND_NAME}`;
+  if (pathname === "/account") return `My Account | ${BRAND_NAME}`;
+  if (pathname.startsWith("/account/orders/")) return `Order Invoice | ${BRAND_NAME}`;
+  if (pathname === "/admin") return `Admin Dashboard | ${BRAND_NAME}`;
+  if (pathname === "/admin/bookings") return `Bookings & Bays | Admin | ${BRAND_NAME}`;
+  if (pathname === "/admin/orders") return `Orders & Payments | Admin | ${BRAND_NAME}`;
+  if (pathname === "/admin/parts") return `Parts Inventory | Admin | ${BRAND_NAME}`;
+  if (pathname === "/admin/settings") return `Settings CMS | Admin | ${BRAND_NAME}`;
+  return BRAND_NAME;
+}
+
 export function AppLayout() {
+  const { pathname } = useLocation();
+
+  useEffect(() => {
+    document.title = getPageTitle(pathname);
+  }, [pathname]);
+
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />

@@ -4,9 +4,11 @@ import { Loader2 } from "lucide-react";
 
 const VARIANT_CLASSES = {
   primary:
-    "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-700 shadow-sm focus-visible:ring-brand-500",
+    "bg-brand-600 text-white hover:bg-brand-700 active:bg-brand-800 shadow-sm focus-visible:ring-brand-500",
+  accent:
+    "bg-accent text-navy font-semibold hover:bg-accent-600 active:bg-accent-600 shadow-sm focus-visible:ring-accent",
   secondary:
-    "bg-ink text-white hover:bg-slate-800 active:bg-slate-900 shadow-sm focus-visible:ring-slate-500",
+    "bg-navy text-white hover:bg-brand-800 active:bg-navy-900 shadow-sm focus-visible:ring-brand-500",
   outline:
     "border border-border-strong bg-surface text-ink hover:bg-surface-muted focus-visible:ring-brand-500",
   ghost:

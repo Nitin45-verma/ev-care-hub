@@ -1,6 +1,7 @@
 import { useState } from "react";
 import { Link, Navigate, useNavigate } from "react-router-dom";
-import { Eye, EyeOff, Lock, Mail, Phone, User, Zap } from "lucide-react";
+import { Eye, EyeOff, Lock, Mail, Phone, User } from "lucide-react";
+import { BRAND_NAME } from "../lib/shop";
 import { useAuth } from "../context/AuthContext";
 import { getApiErrorMessage } from "../lib/api";
 import { Button, Input, useToast } from "../components/ui";
@@ -62,7 +63,7 @@ export function RegisterPage() {
       });
       toast({
         title: "Account created",
-        description: `Welcome to EV Care & Parts Hub, ${user.name.split(" ")[0]}.`,
+        description: `Welcome to ${BRAND_NAME}, ${user.name.split(" ")[0]}.`,
         variant: "success",
       });
       navigate("/account", { replace: true });
@@ -76,14 +77,18 @@ export function RegisterPage() {
   return (
     <div className="mx-auto max-w-md py-4 sm:py-8">
       <div className="rounded-2xl border border-border bg-surface p-6 shadow-card sm:p-8">
-        <div className="mb-6 flex items-center gap-2.5">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-brand-600 text-white">
-            <Zap className="h-5 w-5" aria-hidden="true" />
-          </span>
+        <div className="mb-6 flex flex-col items-center text-center gap-3">
+          <div className="rounded-xl bg-white p-2">
+            <img
+              src="/brand/logo-full.png"
+              alt={BRAND_NAME}
+              className="h-20 w-auto object-contain"
+            />
+          </div>
           <div>
-            <h1 className="text-xl font-bold text-ink">Create account</h1>
+            <h1 className="text-xl font-bold text-navy">Create account</h1>
             <p className="text-xs text-ink-muted">
-              Book EV service bays and order quality EV spare parts
+              Book EV service bays and order EV spare parts
             </p>
           </div>
         </div>
@@ -125,7 +130,7 @@ export function RegisterPage() {
             type="tel"
             inputMode="numeric"
             autoComplete="tel"
-            placeholder="9876543210"
+            placeholder="9529948612"
             value={form.phone}
             onChange={updateField("phone")}
             error={fieldErrors.phone}

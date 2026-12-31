@@ -23,10 +23,24 @@ function rupeesToPaise(val) {
   return Math.round(num * 100);
 }
 
+function isValidOptionalUrl(value) {
+  const trimmed = String(value || "").trim();
+  if (!trimmed) return true;
+  try {
+    const parsed = new URL(trimmed);
+    return parsed.protocol === "http:" || parsed.protocol === "https:";
+  } catch {
+    return false;
+  }
+}
+
 function mapSettingsToForm(s) {
   return {
-    centerName: s?.centerName || "EV Care & Parts Hub",
-    phone: s?.phone || "9876543210",
+    centerName: s?.centerName || "ElectroFix EV Care",
+    phone: s?.phone || "9529948612",
+    extraPhones: Array.isArray(s?.extraPhones) ? s.extraPhones : [],
+    instagram: s?.instagram || "",
+    mapsUrl: s?.mapsUrl || "",
     address: {
       line1: s?.address?.line1 || "",
       line2: s?.address?.line2 || "",
@@ -37,7 +51,7 @@ function mapSettingsToForm(s) {
     operatingHours: {
       days: s?.operatingHours?.days || "Monday-Saturday",
       open: s?.operatingHours?.open || "09:00",
-      close: s?.operatingHours?.close || "18:00",
+      close: s?.operatingHours?.close || "19:00",
     },
     slotCapacity: String(s?.slotCapacity ?? 2),
     gstPercent: String(s?.gstPercent ?? 18),
@@ -188,9 +202,36 @@ export function AdminSettingsPage() {
       }
     }
 
+    const cleanedExtraPhones = form.extraPhones
+      .map((p) => String(p || "").trim())
+      .filter(Boolean);
+    if (cleanedExtraPhones.length > 5) {
+      setFormError("At most 5 extra phone numbers are allowed.");
+      return;
+    }
+    for (let i = 0; i < cleanedExtraPhones.length; i += 1) {
+      if (!/^[6-9]\d{9}$/.test(cleanedExtraPhones[i])) {
+        setFormError(
+          `Extra phone #${i + 1} must be a 10-digit Indian mobile number.`
+        );
+        return;
+      }
+    }
+    if (!isValidOptionalUrl(form.instagram)) {
+      setFormError("Instagram link must be a valid http(s) URL.");
+      return;
+    }
+    if (!isValidOptionalUrl(form.mapsUrl)) {
+      setFormError("Google Maps URL must be a valid http(s) URL.");
+      return;
+    }
+
     saveMutation.mutate({
       centerName: form.centerName.trim(),
       phone: form.phone.trim(),
+      extraPhones: cleanedExtraPhones,
+      instagram: form.instagram.trim(),
+      mapsUrl: form.mapsUrl.trim(),
       address: {
         line1: form.address.line1.trim(),
         line2: form.address.line2.trim(),
@@ -291,11 +332,97 @@ export function AdminSettingsPage() {
           />
           <Input
             id="cms-phone"
-            label="Contact Phone (10-digit Indian mobile)"
+            label="Primary Phone (10-digit Indian mobile)"
             required
             value={form.phone}
             onChange={(e) =>
               setForm((prev) => ({ ...prev, phone: e.target.value }))
+            }
+          />
+        </div>
+
+        <div className="space-y-2">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <p className="text-sm font-medium text-ink">
+              Additional Phone Numbers (optional, max 5)
+            </p>
+            <Button
+              type="button"
+              variant="secondary"
+              size="sm"
+              disabled={form.extraPhones.length >= 5}
+              onClick={() =>
+                setForm((prev) => ({
+                  ...prev,
+                  extraPhones: [...prev.extraPhones, ""],
+                }))
+              }
+            >
+              <Plus className="h-3.5 w-3.5" aria-hidden="true" />
+              Add Phone
+            </Button>
+          </div>
+          {form.extraPhones.length === 0 ? (
+            <p className="text-xs text-ink-muted">
+              No additional phone numbers added.
+            </p>
+          ) : (
+            <div className="grid gap-2 sm:grid-cols-2">
+              {form.extraPhones.map((num, idx) => (
+                <div key={idx} className="flex items-end gap-2">
+                  <div className="flex-1">
+                    <Input
+                      id={`cms-extra-phone-${idx}`}
+                      label={`Extra Phone #${idx + 1}`}
+                      value={num}
+                      placeholder="10-digit mobile"
+                      onChange={(e) =>
+                        setForm((prev) => ({
+                          ...prev,
+                          extraPhones: prev.extraPhones.map((p, i) =>
+                            i === idx ? e.target.value : p
+                          ),
+                        }))
+                      }
+                    />
+                  </div>
+                  <Button
+                    type="button"
+                    variant="ghost"
+                    size="sm"
+                    onClick={() =>
+                      setForm((prev) => ({
+                        ...prev,
+                        extraPhones: prev.extraPhones.filter((_, i) => i !== idx),
+                      }))
+                    }
+                    aria-label={`Remove extra phone ${idx + 1}`}
+                  >
+                    <Trash2 className="h-4 w-4 text-danger-700" />
+                  </Button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        <div className="grid gap-4 sm:grid-cols-2">
+          <Input
+            id="cms-instagram"
+            label="Instagram URL (optional)"
+            placeholder="https://www.instagram.com/electrofix_ev_care"
+            value={form.instagram}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, instagram: e.target.value }))
+            }
+          />
+          <Input
+            id="cms-maps-url"
+            label="Google Maps Directions URL (optional)"
+            placeholder="https://maps.google.com/?q=..."
+            value={form.mapsUrl}
+            onChange={(e) =>
+              setForm((prev) => ({ ...prev, mapsUrl: e.target.value }))
             }
           />
         </div>

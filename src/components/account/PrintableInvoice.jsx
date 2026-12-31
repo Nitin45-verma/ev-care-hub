@@ -1,7 +1,12 @@
-import { Zap } from "lucide-react";
 import { formatKolkataDateLabel } from "../../lib/date";
 import { formatPaise } from "../../lib/format";
 import { VEHICLE_TYPE_LABELS } from "../../lib/parts";
+import {
+  BRAND_NAME,
+  formatFullAddress,
+  formatIndianPhone,
+  getAllShopPhones,
+} from "../../lib/shop";
 
 const DELIVERY_LABELS = {
   PICKUP: "Center Pickup",
@@ -51,8 +56,10 @@ export function PrintableInvoice({ order, customer, settings }) {
     ["PARTIALLY_REFUNDED", "REFUNDED"].includes(order.payment?.status);
   const netPaid = Math.max(0, order.grandTotal - refundAmount);
 
-  const centerName = settings?.centerName || "EV Care & Parts Hub";
-  const centerAddress = formatCenterAddress(settings?.address);
+  const centerName = settings?.centerName || BRAND_NAME;
+  const centerAddress = formatFullAddress(settings?.address);
+  const phones = getAllShopPhones(settings);
+  const instagram = settings?.instagram || "";
   const gstLabel =
     typeof settings?.gstPercent === "number"
       ? `GST (${settings.gstPercent}%)`
@@ -62,18 +69,25 @@ export function PrintableInvoice({ order, customer, settings }) {
     <article className="print-invoice-root rounded-xl border border-border bg-surface p-6 sm:p-8 shadow-card print:rounded-none print:border-0 print:p-0 print:shadow-none">
       {/* Header */}
       <header className="flex flex-wrap items-start justify-between gap-4 border-b border-border pb-5">
-        <div className="space-y-1">
-          <div className="flex items-center gap-2">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-brand-600 text-white">
-              <Zap className="h-4 w-4" aria-hidden="true" />
-            </span>
-            <h2 className="text-xl font-bold text-ink">{centerName}</h2>
+        <div className="space-y-1.5">
+          <div className="flex flex-wrap items-center gap-3">
+            <img
+              src="/brand/logo-full.png"
+              alt={centerName}
+              className="h-14 w-auto object-contain"
+            />
           </div>
+          <h2 className="text-lg font-bold text-navy">{centerName}</h2>
           {centerAddress ? (
             <p className="text-xs text-ink-muted max-w-md">{centerAddress}</p>
           ) : null}
-          {settings?.phone ? (
-            <p className="text-xs text-ink-muted">Phone: {settings.phone}</p>
+          {phones.length > 0 ? (
+            <p className="text-xs text-ink-muted">
+              Phone: {phones.map(formatIndianPhone).join(" / ")}
+            </p>
+          ) : null}
+          {instagram ? (
+            <p className="text-xs text-ink-muted">Instagram: {instagram}</p>
           ) : null}
         </div>
 
