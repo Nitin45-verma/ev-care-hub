@@ -80,3 +80,13 @@ export function buildMapsUrl(settings) {
   const query = `${settings?.centerName || BRAND_NAME}, ${formatFullAddress(settings?.address)}`;
   return `https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(query)}`;
 }
+
+export const DEFAULT_MAP_QUERY =
+  "ElectroFix EV Care, Vijay Singh Pathik Nagar, Plot No 4, Jan Path, Vikas Nagar, Pratik Nagar, Jhotwara, Jaipur, Jaipur Nagar Nigam Area, Rajasthan 302012";
+
+export function buildMapsEmbedUrl(settings) {
+  const query = settings?.address
+    ? `${settings.centerName || BRAND_NAME}, ${formatFullAddress(settings.address)}`
+    : DEFAULT_MAP_QUERY;
+  return `https://www.google.com/maps?q=${encodeURIComponent(query)}&output=embed`;
+}

@@ -25,10 +25,12 @@ import { PART_IMAGE_FALLBACK, getPartImageUrl } from "../lib/parts";
 import {
   BRAND_NAME,
   DEFAULT_SHOP,
+  buildMapsEmbedUrl,
   buildMapsUrl,
   formatFullAddress,
   formatIndianPhone,
   formatTime12h,
+  getAllShopPhones,
   toTelHref,
   toWhatsAppHref,
 } from "../lib/shop";
@@ -153,6 +155,8 @@ export function HomePage() {
     settings?.operatingHours?.close || DEFAULT_SHOP.operatingHours.close
   );
   const mapsHref = buildMapsUrl(settings);
+  const mapsEmbedSrc = buildMapsEmbedUrl(settings);
+  const phones = getAllShopPhones(settings);
   const telHref = toTelHref(primaryPhone);
   const whatsappHref = toWhatsAppHref(primaryPhone);
 
@@ -495,6 +499,67 @@ export function HomePage() {
               </>
             )}
           </p>
+        </div>
+      </section>
+
+      <section
+        aria-label="Service center location map"
+        className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
+      >
+        <div className="grid lg:grid-cols-5">
+          <div className="flex flex-col justify-center space-y-4 p-5 sm:p-8 lg:col-span-2">
+            <Badge variant="accent" className="w-fit">
+              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
+              Visit Us
+            </Badge>
+            <h2 className="text-lg font-bold tracking-tight text-navy sm:text-xl">
+              Find {centerName}
+            </h2>
+            <p className="text-sm leading-relaxed text-ink-muted">
+              {shopAddress}
+            </p>
+            <p className="text-xs font-medium text-ink-muted">
+              {settings?.operatingHours?.days || DEFAULT_SHOP.operatingHours.days}:{" "}
+              {openTime} – {closeTime}
+            </p>
+            <div className="flex flex-wrap gap-2 text-xs text-ink-muted">
+              {phones.map((num, idx) => (
+                <a
+                  key={`${num}-${idx}`}
+                  href={toTelHref(num)}
+                  className="inline-flex items-center gap-1 rounded-lg border border-border bg-canvas px-2.5 py-1.5 font-medium text-navy hover:border-brand-300 hover:text-brand-600 transition-colors"
+                >
+                  <Phone className="h-3 w-3 text-accent" aria-hidden="true" />
+                  {formatIndianPhone(num)}
+                </a>
+              ))}
+            </div>
+            <div className="flex flex-wrap items-center gap-2 pt-1">
+              <a href={mapsHref} target="_blank" rel="noopener noreferrer">
+                <Button variant="primary" size="sm">
+                  <Navigation className="h-3.5 w-3.5" aria-hidden="true" />
+                  Get Directions
+                </Button>
+              </a>
+              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
+                <Button variant="outline" size="sm">
+                  <MessageCircle className="h-3.5 w-3.5" aria-hidden="true" />
+                  WhatsApp
+                </Button>
+              </a>
+            </div>
+          </div>
+
+          <div className="h-72 w-full bg-surface-muted sm:h-80 lg:col-span-3 lg:h-full lg:min-h-[320px]">
+            <iframe
+              title={`${centerName} location map`}
+              src={mapsEmbedSrc}
+              loading="lazy"
+              referrerPolicy="no-referrer-when-downgrade"
+              className="h-full w-full border-0"
+              allowFullScreen
+            />
+          </div>
         </div>
       </section>
     </div>
