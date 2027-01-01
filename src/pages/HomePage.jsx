@@ -41,6 +41,7 @@ import {
 import { Badge, Button, Skeleton, SkeletonCard, useToast } from "../components/ui";
 import { PartCard } from "../components/parts/PartCard";
 import { ScooterCard } from "../components/scooters/ScooterCard";
+import { WhatsAppEnquiryForm } from "../components/enquiry/WhatsAppEnquiryForm";
 
 const QUICK_ACTIONS = [
   {
@@ -668,6 +669,25 @@ export function HomePage() {
             );
           })}
         </motion.div>
+      </motion.section>
+
+      {/* Quick WhatsApp Enquiry */}
+      <motion.section
+        id="enquiry"
+        variants={fadeUp}
+        initial="hidden"
+        whileInView="visible"
+        viewport={VIEWPORT_ONCE}
+        aria-label="Quick enquiry form"
+        className="rounded-2xl border border-border bg-surface p-5 shadow-card sm:p-8"
+      >
+        <div className="mx-auto max-w-3xl">
+          <WhatsAppEnquiryForm
+            idPrefix="home-enquiry"
+            title="Quick Enquiry on WhatsApp"
+            description="No login needed. Send your question about scooters, service, or spare parts directly to our team."
+          />
+        </div>
       </motion.section>
 
       {/* 6. Visit Us */}

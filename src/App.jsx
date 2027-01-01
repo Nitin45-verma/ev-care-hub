@@ -89,6 +89,9 @@ const AdminSettingsPage = lazy(() =>
 const NotFoundPage = lazy(() =>
   import("./pages/NotFoundPage").then((m) => ({ default: m.NotFoundPage }))
 );
+const ContactPage = lazy(() =>
+  import("./pages/ContactPage").then((m) => ({ default: m.ContactPage }))
+);
 
 function RouteFallback() {
   return (
@@ -132,6 +135,7 @@ export function App() {
                     <Route path="/parts" element={<PartsPage />} />
                     <Route path="/parts/:slug" element={<PartDetailPage />} />
                     <Route path="/cart" element={<CartPage />} />
+                    <Route path="/contact" element={<ContactPage />} />
                     <Route element={<ProtectedRoute />}>
                       <Route path="/appointments" element={<AppointmentsPage />} />
                       <Route path="/account" element={<AccountPage />} />

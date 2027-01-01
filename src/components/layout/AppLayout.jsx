@@ -5,6 +5,7 @@ import { BRAND_NAME } from "../../lib/shop";
 import { getPageTransitionVariants } from "../../lib/motion";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
+import { FloatingEnquiryButton } from "../enquiry/FloatingEnquiryButton";
 
 function getPageTitle(pathname) {
   if (pathname === "/") {
@@ -15,6 +16,7 @@ function getPageTitle(pathname) {
   if (pathname === "/parts") return `Parts Store | ${BRAND_NAME}`;
   if (pathname.startsWith("/parts/")) return `Part Details | ${BRAND_NAME}`;
   if (pathname === "/cart") return `Cart & Checkout | ${BRAND_NAME}`;
+  if (pathname === "/contact") return `Contact & Enquiry | ${BRAND_NAME}`;
   if (pathname === "/appointments") return `Book Service | ${BRAND_NAME}`;
   if (pathname === "/login") return `Sign In | ${BRAND_NAME}`;
   if (pathname === "/register") return `Create Account | ${BRAND_NAME}`;
@@ -42,7 +44,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
-      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 pt-6 pb-24 sm:px-6 sm:pt-8 sm:pb-24 print:max-w-none print:p-0">
         <motion.div
           key={pathname}
           variants={pageVariants}
@@ -53,6 +55,7 @@ export function AppLayout() {
         </motion.div>
       </main>
       <Footer />
+      <FloatingEnquiryButton />
     </div>
   );
 }

@@ -130,6 +130,11 @@ export function Footer() {
                 </Link>
               </li>
               <li>
+                <Link to="/contact" className="transition-colors hover:text-accent">
+                  Contact &amp; Enquiry
+                </Link>
+              </li>
+              <li>
                 <Link to="/account" className="transition-colors hover:text-accent">
                   My Account
                 </Link>

@@ -85,14 +85,7 @@ export function Navbar() {
   const handleContactClick = (e) => {
     e.preventDefault();
     setMobileOpen(false);
-    if (location.pathname === "/") {
-      const el = document.getElementById("visit-us");
-      if (el) {
-        el.scrollIntoView({ behavior: "smooth" });
-        return;
-      }
-    }
-    navigate("/#visit-us");
+    navigate("/contact");
   };
 
   const handleLogout = async () => {
@@ -150,7 +143,7 @@ export function Navbar() {
             />
           ))}
           <a
-            href="/#visit-us"
+            href="/contact"
             onClick={handleContactClick}
             className="inline-flex items-center gap-1.5 rounded-lg px-2.5 py-2 text-[15px] font-semibold text-ink-muted transition-colors hover:text-navy whitespace-nowrap"
           >
@@ -281,7 +274,7 @@ export function Navbar() {
             })}
 
             <a
-              href="/#visit-us"
+              href="/contact"
               onClick={handleContactClick}
               className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy"
             >
