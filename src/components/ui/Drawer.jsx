@@ -2,6 +2,10 @@ import { useEffect } from "react";
 import { createPortal } from "react-dom";
 import { AnimatePresence, motion, useReducedMotion } from "framer-motion";
 import { X } from "lucide-react";
+import {
+  getDrawerBackdropVariants,
+  getDrawerPanelVariants,
+} from "../../lib/motion";
 
 export function Drawer({
   isOpen,
@@ -34,7 +38,8 @@ export function Drawer({
   if (typeof document === "undefined") return null;
 
   const isLeft = side === "left";
-  const hiddenX = isLeft ? "-100%" : "100%";
+  const backdropVariants = getDrawerBackdropVariants(prefersReducedMotion);
+  const panelVariants = getDrawerPanelVariants(side, prefersReducedMotion);
 
   return createPortal(
     <AnimatePresence>
@@ -46,23 +51,19 @@ export function Drawer({
           aria-labelledby={title ? "drawer-title" : undefined}
         >
           <motion.div
-            initial={prefersReducedMotion ? { opacity: 1 } : { opacity: 0 }}
-            animate={{ opacity: 1 }}
-            exit={{ opacity: 0 }}
-            transition={{ duration: prefersReducedMotion ? 0 : 0.18 }}
+            variants={backdropVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             onClick={onClose}
-            className="fixed inset-0 bg-slate-900/50 backdrop-blur-[2px]"
+            className="fixed inset-0 bg-navy/50 backdrop-blur-[2px]"
           />
 
           <motion.aside
-            initial={prefersReducedMotion ? { opacity: 1 } : { x: hiddenX }}
-            animate={{ x: 0, opacity: 1 }}
-            exit={prefersReducedMotion ? { opacity: 0 } : { x: hiddenX }}
-            transition={{
-              type: "tween",
-              duration: prefersReducedMotion ? 0 : 0.22,
-              ease: "easeOut",
-            }}
+            variants={panelVariants}
+            initial="initial"
+            animate="animate"
+            exit="exit"
             className={[
               "relative z-10 flex h-full max-h-dvh w-full flex-col border-border bg-surface shadow-overlay",
               maxWidthClass,
@@ -71,7 +72,7 @@ export function Drawer({
           >
             <div className="flex shrink-0 items-center justify-between border-b border-border px-4 py-3.5">
               {title ? (
-                <h2 id="drawer-title" className="text-base font-semibold text-ink">
+                <h2 id="drawer-title" className="text-base font-semibold text-navy">
                   {title}
                 </h2>
               ) : (

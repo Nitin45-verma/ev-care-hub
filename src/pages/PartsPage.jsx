@@ -153,7 +153,7 @@ export function PartsPage() {
             Spare Parts Store
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Browse EV spare parts for Ola Electric scooters and EV rickshaws. Buy standalone or schedule Replace on Center.
+            Browse EV spare parts for Ola Electric scooters. Buy standalone or schedule Replace on Center.
           </p>
         </div>
         {!isLoading && !isError ? (

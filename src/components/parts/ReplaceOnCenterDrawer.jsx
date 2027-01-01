@@ -11,7 +11,6 @@ import { SlotPickerGrid } from "./SlotPickerGrid";
 
 const SERVICE_VEHICLES = [
   { value: "OLA_S1", label: "Ola S1 Scooter" },
-  { value: "EV_RICKSHAW", label: "EV Rickshaw" },
 ];
 
 export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
@@ -39,17 +38,14 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
       setTimeSlot("");
     } else if (existing?.mode === "NEW_SLOT") {
       setMode("NEW_SLOT");
-      setVehicleType(
-        existing.vehicleType ||
-          (part.vehicleType === "EV_RICKSHAW" ? "EV_RICKSHAW" : "OLA_S1")
-      );
+      setVehicleType("OLA_S1");
       setModel(existing.model || "");
       setDate(existing.date && existing.date >= todayIso ? existing.date : todayIso);
       setTimeSlot(existing.timeSlot || "");
       setSelectedAppointmentId("");
     } else {
       setMode("NEW_SLOT");
-      setVehicleType(part.vehicleType === "EV_RICKSHAW" ? "EV_RICKSHAW" : "OLA_S1");
+      setVehicleType("OLA_S1");
       setModel("");
       setDate(todayIso);
       setTimeSlot("");

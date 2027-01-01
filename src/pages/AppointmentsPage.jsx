@@ -15,7 +15,6 @@ import { SlotPickerGrid } from "../components/parts/SlotPickerGrid";
 
 const VEHICLE_OPTIONS = [
   { value: "OLA_S1", label: "Ola S1 Scooter" },
-  { value: "EV_RICKSHAW", label: "EV Rickshaw" },
 ];
 
 const SERVICE_OPTIONS = [
@@ -200,7 +199,7 @@ export function AppointmentsPage() {
           Book Service Appointment
         </h1>
         <p className="mt-1 text-sm text-ink-muted">
-          Reserve a service bay for your Ola Electric scooter or EV rickshaw. All times are in Asia/Kolkata (IST).
+          Reserve a service bay for your Ola Electric scooter. All times are in Asia/Kolkata (IST).
         </p>
       </div>
 

@@ -2,7 +2,6 @@ import { formatPaise } from "./format";
 
 export const VEHICLE_TYPE_LABELS = {
   OLA_S1: "Ola S1",
-  EV_RICKSHAW: "EV Rickshaw",
   UNIVERSAL: "Universal",
 };
 

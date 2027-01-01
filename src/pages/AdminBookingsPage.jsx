@@ -336,7 +336,6 @@ export function AdminBookingsPage() {
           >
             <option value="">All vehicles</option>
             <option value="OLA_S1">Ola S1</option>
-            <option value="EV_RICKSHAW">EV Rickshaw</option>
           </select>
         </div>
 

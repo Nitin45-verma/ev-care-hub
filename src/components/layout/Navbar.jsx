@@ -1,5 +1,6 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
 import { Link, NavLink, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import {
   Menu,
   User,
@@ -11,6 +12,7 @@ import {
   ShoppingCart,
 } from "lucide-react";
 import { BRAND_NAME } from "../../lib/shop";
+import { EASE_OUT } from "../../lib/motion";
 import { useAuth } from "../../context/AuthContext";
 import { useCart } from "../../lib/cart";
 import { Badge, Button, Drawer, useToast } from "../ui";
@@ -21,13 +23,41 @@ const NAV_ITEMS = [
   { to: "/appointments", label: "Book Service", icon: Wrench },
 ];
 
-function navLinkClass({ isActive }) {
-  return [
-    "inline-flex items-center gap-1.5 rounded-lg px-3 py-2 text-sm font-medium transition-colors",
-    isActive
-      ? "bg-brand-50 text-brand-700"
-      : "text-ink-muted hover:bg-surface-muted hover:text-ink",
-  ].join(" ");
+function DesktopNavItem({ to, label, end, icon: Icon, showIcon = false }) {
+  const prefersReducedMotion = useReducedMotion();
+
+  return (
+    <NavLink
+      to={to}
+      end={end}
+      className={({ isActive }) =>
+        [
+          "relative inline-flex items-center gap-1.5 px-3 py-2 text-sm font-medium transition-colors rounded-lg",
+          isActive ? "text-navy font-semibold" : "text-ink-muted hover:text-navy",
+        ].join(" ")
+      }
+    >
+      {({ isActive }) => (
+        <>
+          {showIcon && Icon ? (
+            <Icon className="h-4 w-4 text-brand-600" aria-hidden="true" />
+          ) : null}
+          <span>{label}</span>
+          {isActive ? (
+            <motion.span
+              layoutId="navbar-active-underline"
+              transition={
+                prefersReducedMotion
+                  ? { duration: 0 }
+                  : { duration: 0.24, ease: EASE_OUT }
+              }
+              className="absolute inset-x-2.5 bottom-0.5 h-0.5 rounded-full bg-brand-600"
+            />
+          ) : null}
+        </>
+      )}
+    </NavLink>
+  );
 }
 
 export function Navbar() {
@@ -37,6 +67,16 @@ export function Navbar() {
   const navigate = useNavigate();
   const [mobileOpen, setMobileOpen] = useState(false);
   const [isLoggingOut, setIsLoggingOut] = useState(false);
+  const [isScrolled, setIsScrolled] = useState(false);
+
+  useEffect(() => {
+    const onScroll = () => {
+      setIsScrolled(window.scrollY > 12);
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    return () => window.removeEventListener("scroll", onScroll);
+  }, []);
 
   const handleLogout = async () => {
     setIsLoggingOut(true);
@@ -55,38 +95,48 @@ export function Navbar() {
   };
 
   return (
-    <header className="sticky top-0 z-40 border-b border-border bg-surface/95 backdrop-blur print:hidden">
+    <header
+      className={[
+        "sticky top-0 z-40 border-b transition-all duration-200 print:hidden",
+        isScrolled
+          ? "border-border bg-surface shadow-[var(--shadow-nav)]"
+          : "border-border/60 bg-surface/80 backdrop-blur-md",
+      ].join(" ")}
+    >
       <div className="mx-auto flex h-16 max-w-6xl items-center justify-between gap-2 px-4">
         <Link
           to="/"
-          className="flex min-w-0 items-center gap-2 text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-lg"
+          className="flex min-w-0 items-center gap-2.5 text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500 rounded-xl"
         >
           <img
             src="/brand/logo-mark.png"
             alt=""
-            className="h-9 w-9 shrink-0 rounded-lg object-contain"
+            className="h-9 w-9 shrink-0 rounded-xl object-contain"
           />
-          <span className="truncate text-sm font-bold tracking-tight text-navy sm:text-base">
+          <span className="truncate font-display text-sm font-bold tracking-tight text-navy sm:text-base">
             {BRAND_NAME}
           </span>
         </Link>
 
         <nav aria-label="Primary" className="hidden md:flex items-center gap-1">
           {NAV_ITEMS.map((item) => (
-            <NavLink key={item.to} to={item.to} end={item.end} className={navLinkClass}>
-              {item.label}
-            </NavLink>
+            <DesktopNavItem
+              key={item.to}
+              to={item.to}
+              label={item.label}
+              end={item.end}
+            />
           ))}
           {isAuthenticated ? (
-            <NavLink to="/account" className={navLinkClass}>
-              Account
-            </NavLink>
+            <DesktopNavItem to="/account" label="Account" />
           ) : null}
           {isAdmin ? (
-            <NavLink to="/admin" className={navLinkClass}>
-              <ShieldCheck className="h-4 w-4 text-brand-600" aria-hidden="true" />
-              Admin
-            </NavLink>
+            <DesktopNavItem
+              to="/admin"
+              label="Admin"
+              icon={ShieldCheck}
+              showIcon
+            />
           ) : null}
         </nav>
 
@@ -96,7 +146,7 @@ export function Navbar() {
             aria-label={`Cart with ${itemCount} items`}
             className={({ isActive }) =>
               [
-                "relative inline-flex items-center gap-1.5 rounded-lg border px-3 py-1.5 text-sm font-medium transition-colors",
+                "relative inline-flex h-9 items-center gap-1.5 rounded-xl border px-3 text-sm font-medium transition-colors",
                 isActive
                   ? "border-brand-300 bg-brand-50 text-brand-700"
                   : "border-border bg-surface text-ink hover:bg-surface-muted",
@@ -106,19 +156,19 @@ export function Navbar() {
             <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
             <span>Cart</span>
             {itemCount > 0 ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold leading-none text-navy">
                 {itemCount}
               </span>
             ) : null}
           </NavLink>
 
           {isBootstrapping ? (
-            <div className="h-9 w-28 animate-pulse rounded-lg bg-surface-muted" />
+            <div className="h-9 w-28 animate-pulse rounded-xl bg-surface-muted" />
           ) : isAuthenticated ? (
             <div className="flex items-center gap-2">
               <Link
                 to="/account"
-                className="flex items-center gap-2 rounded-lg border border-border bg-canvas px-3 py-1.5 text-sm text-ink hover:bg-surface-muted transition-colors"
+                className="flex h-9 items-center gap-2 rounded-xl border border-border bg-canvas px-3 text-sm text-ink hover:bg-surface-muted transition-colors"
               >
                 <User className="h-4 w-4 text-brand-600" aria-hidden="true" />
                 <span className="max-w-[120px] truncate font-medium">
@@ -156,24 +206,25 @@ export function Navbar() {
           <Link
             to="/cart"
             aria-label={`Cart with ${itemCount} items`}
-            className="relative inline-flex h-10 items-center gap-1.5 rounded-lg border border-border bg-surface px-2.5 text-sm font-medium text-ink hover:bg-surface-muted"
+            className="relative inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-sm font-medium text-ink hover:bg-surface-muted"
           >
             <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
             {itemCount > 0 ? (
-              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-brand-600 px-1.5 py-0.5 text-[11px] font-bold leading-none text-white">
+              <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-[11px] font-bold leading-none text-navy">
                 {itemCount}
               </span>
             ) : null}
           </Link>
 
-          <button
-            type="button"
+          <Button
+            variant="outline"
+            size="sm"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="inline-flex h-10 w-10 shrink-0 items-center justify-center rounded-lg border border-border bg-surface text-ink hover:bg-surface-muted cursor-pointer"
+            className="!h-10 !w-10 !px-0 shrink-0"
           >
             <Menu className="h-5 w-5" />
-          </button>
+          </Button>
         </div>
       </div>
 
@@ -195,9 +246,9 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     [
-                      "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                      "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                       isActive
-                        ? "bg-brand-50 text-brand-700"
+                        ? "bg-brand-50 text-brand-700 font-semibold"
                         : "text-ink-muted hover:bg-surface-muted hover:text-ink",
                     ].join(" ")
                   }
@@ -213,9 +264,9 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 [
-                  "flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                  "flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                   isActive
-                    ? "bg-brand-50 text-brand-700"
+                    ? "bg-brand-50 text-brand-700 font-semibold"
                     : "text-ink-muted hover:bg-surface-muted hover:text-ink",
                 ].join(" ")
               }
@@ -224,9 +275,7 @@ export function Navbar() {
                 <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
                 Cart
               </span>
-              {itemCount > 0 ? (
-                <Badge variant="brand">{itemCount}</Badge>
-              ) : null}
+              {itemCount > 0 ? <Badge variant="accent">{itemCount}</Badge> : null}
             </NavLink>
 
             {isAuthenticated ? (
@@ -235,9 +284,9 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-brand-50 text-brand-700"
+                      ? "bg-brand-50 text-brand-700 font-semibold"
                       : "text-ink-muted hover:bg-surface-muted hover:text-ink",
                   ].join(" ")
                 }
@@ -253,9 +302,9 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
+                    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-medium transition-colors",
                     isActive
-                      ? "bg-brand-50 text-brand-700"
+                      ? "bg-brand-50 text-brand-700 font-semibold"
                       : "text-ink-muted hover:bg-surface-muted hover:text-ink",
                   ].join(" ")
                 }
@@ -267,30 +316,9 @@ export function Navbar() {
           </div>
 
           <div className="border-t border-border pt-4">
-            <NavLink
-              to="/cart"
-              onClick={() => setMobileOpen(false)}
-              className={({ isActive }) =>
-                [
-                  "flex items-center justify-between gap-2.5 rounded-lg px-3 py-2.5 text-sm font-medium transition-colors",
-                  isActive
-                    ? "bg-brand-50 text-brand-700"
-                    : "text-ink-muted hover:bg-surface-muted hover:text-ink",
-                ].join(" ")
-              }
-            >
-              <span className="flex items-center gap-2.5">
-                <ShoppingCart className="h-4 w-4 shrink-0" aria-hidden="true" />
-                Cart
-              </span>
-              {itemCount > 0 ? (
-                <Badge variant="brand">{itemCount}</Badge>
-              ) : null}
-            </NavLink>
-
             {isAuthenticated ? (
               <div className="space-y-3">
-                <div className="rounded-lg bg-canvas p-3">
+                <div className="rounded-xl bg-canvas p-3">
                   <div className="flex items-center justify-between gap-2">
                     <p className="truncate text-sm font-semibold text-ink">
                       {user?.name}

@@ -1,6 +1,7 @@
 import { forwardRef } from "react";
 import { motion, useReducedMotion } from "framer-motion";
-import { Loader2 } from "lucide-react";
+import { ArrowRight, Loader2 } from "lucide-react";
+import { getButtonMotion } from "../../lib/motion";
 
 const VARIANT_CLASSES = {
   primary:
@@ -11,6 +12,8 @@ const VARIANT_CLASSES = {
     "bg-navy text-white hover:bg-brand-800 active:bg-navy-900 shadow-sm focus-visible:ring-brand-500",
   outline:
     "border border-border-strong bg-surface text-ink hover:bg-surface-muted focus-visible:ring-brand-500",
+  outlineDark:
+    "border border-white/35 bg-white/10 text-white hover:bg-white/20 backdrop-blur-sm focus-visible:ring-white",
   ghost:
     "bg-transparent text-ink-muted hover:bg-surface-muted hover:text-ink focus-visible:ring-brand-500",
   danger:
@@ -18,9 +21,9 @@ const VARIANT_CLASSES = {
 };
 
 const SIZE_CLASSES = {
-  sm: "h-9 px-3 text-xs rounded-md gap-1.5",
-  md: "h-10 px-4 text-sm rounded-lg gap-2",
-  lg: "h-11 px-5 text-base rounded-lg gap-2",
+  sm: "h-9 px-3.5 text-xs rounded-lg gap-1.5",
+  md: "h-10 px-4 text-sm rounded-xl gap-2",
+  lg: "h-11 px-5 text-base rounded-xl gap-2",
 };
 
 export const Button = forwardRef(function Button(
@@ -29,6 +32,7 @@ export const Button = forwardRef(function Button(
     size = "md",
     isLoading = false,
     disabled = false,
+    withArrow = false,
     className = "",
     type = "button",
     children,
@@ -38,18 +42,21 @@ export const Button = forwardRef(function Button(
 ) {
   const prefersReducedMotion = useReducedMotion();
   const isDisabled = disabled || isLoading;
+  const motionProps = getButtonMotion(prefersReducedMotion, isDisabled);
 
   return (
     <motion.button
       ref={ref}
       type={type}
       disabled={isDisabled}
-      whileTap={prefersReducedMotion || isDisabled ? undefined : { scale: 0.98 }}
-      transition={{ duration: 0.12 }}
+      {...motionProps}
       className={[
-        "inline-flex items-center justify-center font-medium transition-colors cursor-pointer",
+        "group inline-flex items-center justify-center font-medium transition-colors cursor-pointer",
         "focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-offset-2",
         "disabled:opacity-55 disabled:cursor-not-allowed",
+        !isDisabled && !prefersReducedMotion
+          ? "[&_.btn-arrow]:transition-transform [&_.btn-arrow]:duration-200 group-hover:[&_.btn-arrow]:translate-x-1"
+          : "",
         VARIANT_CLASSES[variant] || VARIANT_CLASSES.primary,
         SIZE_CLASSES[size] || SIZE_CLASSES.md,
         className,
@@ -60,6 +67,9 @@ export const Button = forwardRef(function Button(
         <Loader2 className="h-4 w-4 animate-spin shrink-0" aria-hidden="true" />
       ) : null}
       {children}
+      {withArrow && !isLoading ? (
+        <ArrowRight className="btn-arrow h-4 w-4 shrink-0" aria-hidden="true" />
+      ) : null}
     </motion.button>
   );
 });

@@ -1,12 +1,14 @@
 import { useEffect } from "react";
 import { Outlet, useLocation } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { BRAND_NAME } from "../../lib/shop";
+import { getPageTransitionVariants } from "../../lib/motion";
 import { Navbar } from "./Navbar";
 import { Footer } from "./Footer";
 
 function getPageTitle(pathname) {
   if (pathname === "/") {
-    return `${BRAND_NAME} — Ola Electric & EV Rickshaw Service Center`;
+    return `${BRAND_NAME} — Ola Electric Scooter Service Center`;
   }
   if (pathname === "/parts") return `Parts Store | ${BRAND_NAME}`;
   if (pathname.startsWith("/parts/")) return `Part Details | ${BRAND_NAME}`;
@@ -26,6 +28,8 @@ function getPageTitle(pathname) {
 
 export function AppLayout() {
   const { pathname } = useLocation();
+  const prefersReducedMotion = useReducedMotion();
+  const pageVariants = getPageTransitionVariants(prefersReducedMotion);
 
   useEffect(() => {
     document.title = getPageTitle(pathname);
@@ -35,7 +39,14 @@ export function AppLayout() {
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
       <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8 print:max-w-none print:p-0">
-        <Outlet />
+        <motion.div
+          key={pathname}
+          variants={pageVariants}
+          initial="initial"
+          animate="animate"
+        >
+          <Outlet />
+        </motion.div>
       </main>
       <Footer />
     </div>

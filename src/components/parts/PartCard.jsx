@@ -1,9 +1,11 @@
 import { useState } from "react";
 import { Link, useLocation, useNavigate } from "react-router-dom";
+import { motion, useReducedMotion } from "framer-motion";
 import { ShoppingBag, Wrench } from "lucide-react";
 import { useAuth } from "../../context/AuthContext";
 import { addBuyItemToCart } from "../../lib/cart";
 import { formatPaise } from "../../lib/format";
+import { getCardLiftMotion } from "../../lib/motion";
 import {
   PART_CATEGORY_LABELS,
   PART_IMAGE_FALLBACK,
@@ -20,6 +22,7 @@ export function PartCard({ part }) {
   const { isAuthenticated } = useAuth();
   const navigate = useNavigate();
   const location = useLocation();
+  const prefersReducedMotion = useReducedMotion();
   const [drawerOpen, setDrawerOpen] = useState(false);
 
   const primaryImage = part?.images?.[0]?.url;
@@ -56,7 +59,10 @@ export function PartCard({ part }) {
 
   return (
     <>
-      <article className="flex h-full flex-col overflow-hidden rounded-xl border border-border bg-surface shadow-card transition-shadow hover:shadow-md">
+      <motion.article
+        {...getCardLiftMotion(prefersReducedMotion)}
+        className="group flex h-full flex-col overflow-hidden rounded-2xl border border-border bg-surface shadow-card transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]"
+      >
         <Link
           to={`/parts/${part.slug}`}
           className="relative block aspect-[4/3] w-full overflow-hidden bg-surface-muted focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-500"
@@ -70,12 +76,12 @@ export function PartCard({ part }) {
                 e.currentTarget.src = PART_IMAGE_FALLBACK;
               }
             }}
-            className="h-full w-full object-cover transition-transform duration-300 hover:scale-[1.02]"
+            className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
           />
           {discountLabel ? (
             <Badge
               variant="brand"
-              className="absolute left-2.5 top-2.5 bg-brand-600 text-white border-brand-600 shadow-sm"
+              className="absolute left-3 top-3 bg-brand-600 text-white border-brand-600 shadow-sm"
             >
               {discountLabel}
             </Badge>
@@ -92,7 +98,7 @@ export function PartCard({ part }) {
             <div>
               <Link
                 to={`/parts/${part.slug}`}
-                className="line-clamp-2 text-sm font-semibold text-ink hover:text-brand-700 transition-colors"
+                className="line-clamp-2 font-display text-sm font-semibold text-navy hover:text-brand-600 transition-colors"
               >
                 {part.title}
               </Link>
@@ -105,7 +111,7 @@ export function PartCard({ part }) {
           <div className="space-y-3 border-t border-border pt-3">
             <div>
               <div className="flex flex-wrap items-baseline gap-2">
-                <span className="text-lg font-bold text-ink">
+                <span className="font-display text-lg font-bold text-navy">
                   {formatPaise(part.finalPrice)}
                 </span>
                 {hasDiscount ? (
@@ -146,7 +152,7 @@ export function PartCard({ part }) {
             </div>
           </div>
         </div>
-      </article>
+      </motion.article>
 
       <ReplaceOnCenterDrawer
         part={part}

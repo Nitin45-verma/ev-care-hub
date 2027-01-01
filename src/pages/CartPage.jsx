@@ -65,7 +65,6 @@ const DELIVERY_OPTIONS = [
 
 const SERVICE_VEHICLES = [
   { value: "OLA_S1", label: "Ola S1 Scooter" },
-  { value: "EV_RICKSHAW", label: "EV Rickshaw" },
 ];
 
 function readStoredPendingCheckout(userId) {
