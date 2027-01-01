@@ -303,7 +303,7 @@ export function CartPage() {
     setSlotError("");
     if (slotMode === "NEW_SLOT") {
       if (!slotModel.trim()) {
-        setSlotError("Please enter your vehicle model (e.g. Ola S1 Pro).");
+        setSlotError("Please enter your vehicle model.");
         return;
       }
       if (!slotDate || slotDate < todayIso) {
@@ -1120,7 +1120,7 @@ export function CartPage() {
                           label="Vehicle model"
                           value={slotModel}
                           onChange={(e) => setSlotModel(e.target.value)}
-                          placeholder="e.g. Ola S1 Pro"
+                          placeholder="Enter your scooter model"
                           required
                         />
                       </div>
@@ -1302,7 +1302,7 @@ export function CartPage() {
                       onChange={(e) =>
                         setShippingAddress((p) => ({ ...p, phone: e.target.value }))
                       }
-                      placeholder="9529948612"
+                      placeholder="10-digit mobile number"
                       required
                     />
                   </div>
@@ -1349,7 +1349,7 @@ export function CartPage() {
                           postalCode: e.target.value,
                         }))
                       }
-                      placeholder="302012"
+                      placeholder="6-digit PIN code"
                       required
                     />
                   </div>

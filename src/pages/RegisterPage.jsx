@@ -107,7 +107,7 @@ export function RegisterPage() {
             label="Full name"
             type="text"
             autoComplete="name"
-            placeholder="Aarav Sharma"
+            placeholder="Full name"
             value={form.name}
             onChange={updateField("name")}
             error={fieldErrors.name}
@@ -118,7 +118,7 @@ export function RegisterPage() {
             label="Email"
             type="email"
             autoComplete="email"
-            placeholder="aarav@example.com"
+            placeholder="you@example.com"
             value={form.email}
             onChange={updateField("email")}
             error={fieldErrors.email}
@@ -130,7 +130,7 @@ export function RegisterPage() {
             type="tel"
             inputMode="numeric"
             autoComplete="tel"
-            placeholder="9529948612"
+            placeholder="10-digit mobile number"
             value={form.phone}
             onChange={updateField("phone")}
             error={fieldErrors.phone}

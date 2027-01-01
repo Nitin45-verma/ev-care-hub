@@ -99,7 +99,7 @@ export function LoginPage() {
             label="Email"
             type="email"
             autoComplete="email"
-            placeholder="aarav@example.com"
+            placeholder="you@example.com"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
             error={fieldErrors.email}

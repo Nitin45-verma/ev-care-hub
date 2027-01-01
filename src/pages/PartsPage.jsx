@@ -153,7 +153,7 @@ export function PartsPage() {
             Spare Parts Store
           </h1>
           <p className="mt-1 text-sm text-ink-muted">
-            Browse EV spare parts for Ola Electric scooters. Buy standalone or schedule Replace on Center.
+            Browse EV spare parts for electric scooters. Buy standalone or schedule Replace on Center.
           </p>
         </div>
         {!isLoading && !isError ? (
@@ -304,10 +304,12 @@ export function PartsPage() {
           </div>
           <div className="space-y-1">
             <h2 className="text-base font-semibold text-ink">
-              No matching parts found
+              {hasActiveFilters ? "No matching parts found" : "No spare parts listed yet"}
             </h2>
             <p className="text-sm text-ink-muted">
-              Try adjusting your search query or clearing your active filters.
+              {hasActiveFilters
+                ? "Try adjusting your search query or clearing your active filters."
+                : "Spare parts inventory is being updated. Check back soon or visit our service center."}
             </p>
           </div>
           {hasActiveFilters ? (

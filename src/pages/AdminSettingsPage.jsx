@@ -37,7 +37,7 @@ function isValidOptionalUrl(value) {
 function mapSettingsToForm(s) {
   return {
     centerName: s?.centerName || "ElectroFix EV Care",
-    phone: s?.phone || "9529948612",
+    phone: s?.phone || "",
     extraPhones: Array.isArray(s?.extraPhones) ? s.extraPhones : [],
     instagram: s?.instagram || "",
     mapsUrl: s?.mapsUrl || "",
@@ -410,7 +410,7 @@ export function AdminSettingsPage() {
           <Input
             id="cms-instagram"
             label="Instagram URL (optional)"
-            placeholder="https://www.instagram.com/electrofix_ev_care"
+            placeholder="https://www.instagram.com/your_page"
             value={form.instagram}
             onChange={(e) =>
               setForm((prev) => ({ ...prev, instagram: e.target.value }))

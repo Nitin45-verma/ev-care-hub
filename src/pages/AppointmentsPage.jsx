@@ -251,9 +251,7 @@ export function AppointmentsPage() {
                 }
               }}
               error={fieldErrors.model}
-              placeholder={
-                vehicleType === "OLA_S1" ? "e.g. Ola S1 Pro" : "e.g. Mahindra Treo"
-              }
+              placeholder="Enter your scooter model"
               maxLength={80}
             />
           </div>

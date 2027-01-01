@@ -314,7 +314,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
             label="Title"
             value={form.title}
             onChange={(e) => setField("title", e.target.value)}
-            placeholder="Ola S1 Rear Tyre"
+            placeholder="Part title"
             required
           />
           <Input
@@ -324,7 +324,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
             onBlur={() =>
               setField("sku", formatSkuInput(form.sku, { trimTrailing: true }))
             }
-            placeholder="EC-TYR-002"
+            placeholder="Unique SKU code"
             helperText="Uppercase letters, numbers, and hyphens (e.g. EC-TYR-002)."
             required
           />
@@ -385,7 +385,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
             rows={3}
             value={form.description}
             onChange={(e) => setField("description", e.target.value)}
-            placeholder="Compatible models, specs, and warranty notes..."
+            placeholder="Compatible models and part specifications..."
             required
             className="w-full rounded-lg border border-border-strong bg-surface p-3 text-sm text-ink placeholder:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
           />
@@ -416,7 +416,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
               min="0"
               value={form.priceRupees}
               onChange={(e) => setField("priceRupees", e.target.value)}
-              placeholder="2499"
+              placeholder="0"
               required
             />
 

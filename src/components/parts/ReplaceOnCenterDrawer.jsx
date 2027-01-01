@@ -90,7 +90,7 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
 
     if (mode === "NEW_SLOT") {
       if (!model.trim()) {
-        setFormError("Please enter your vehicle model (e.g. Ola S1 Pro).");
+        setFormError("Please enter your vehicle model.");
         return;
       }
       if (!date || date < todayIso) {
@@ -263,9 +263,7 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
               label="Vehicle model"
               value={model}
               onChange={(e) => setModel(e.target.value)}
-              placeholder={
-                vehicleType === "OLA_S1" ? "e.g. Ola S1 Pro" : "e.g. Mahindra Treo"
-              }
+              placeholder="Enter your scooter model"
               maxLength={80}
             />
 

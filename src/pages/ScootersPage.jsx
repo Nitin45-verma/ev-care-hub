@@ -99,7 +99,7 @@ export function ScootersPage() {
               Electric Scooters Showroom
             </h1>
             <p className="max-w-2xl text-sm text-brand-100 sm:text-base">
-              Browse electric scooter models available for test rides and showroom enquiries in Jhotwara, Jaipur.
+              Browse electric scooter models available for test rides and showroom enquiries.
             </p>
           </div>
 
@@ -151,7 +151,7 @@ export function ScootersPage() {
                 setBrand(e.target.value);
                 setPage(1);
               }}
-              placeholder="e.g. Ola Electric"
+              placeholder="Filter by brand"
               className="h-10 w-full rounded-xl border border-border-strong bg-canvas px-3 text-sm text-navy placeholder:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
             />
           </div>
@@ -257,7 +257,7 @@ export function ScootersPage() {
           <p className="mx-auto max-w-md text-sm text-ink-muted">
             {hasActiveFilters
               ? "No electric scooters match your current filters. Try clearing or adjusting your search."
-              : "No scooters are listed in the showroom right now."}
+              : "No scooters are listed in the showroom right now. Check back soon or contact our center."}
           </p>
           {hasActiveFilters ? (
             <Button variant="outline" size="sm" onClick={resetFilters}>

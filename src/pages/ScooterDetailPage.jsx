@@ -26,7 +26,6 @@ import {
   getScooterImageUrl,
 } from "../lib/scooters";
 import {
-  DEFAULT_SHOP,
   formatIndianPhone,
   toTelHref,
   toWhatsAppHref,
@@ -166,7 +165,7 @@ export function ScooterDetailPage() {
     });
   };
 
-  const primaryPhone = settings?.phone || DEFAULT_SHOP.phone;
+  const primaryPhone = settings?.phone || "";
   const telHref = toTelHref(primaryPhone);
 
   if (isLoading) {
@@ -369,26 +368,32 @@ export function ScooterDetailPage() {
               Book Test Ride
             </Button>
 
-            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
-              <a
-                href={whatsappHref}
-                target="_blank"
-                rel="noopener noreferrer"
-                className="w-full"
-              >
-                <Button variant="primary" size="md" className="w-full">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  WhatsApp
-                </Button>
-              </a>
+            {telHref || whatsappHref ? (
+              <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+                {whatsappHref ? (
+                  <a
+                    href={whatsappHref}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="w-full"
+                  >
+                    <Button variant="primary" size="md" className="w-full">
+                      <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                      WhatsApp
+                    </Button>
+                  </a>
+                ) : null}
 
-              <a href={telHref} className="w-full">
-                <Button variant="outline" size="md" className="w-full">
-                  <Phone className="h-4 w-4 text-brand-600" aria-hidden="true" />
-                  Call {formatIndianPhone(primaryPhone)}
-                </Button>
-              </a>
-            </div>
+                {telHref ? (
+                  <a href={telHref} className="w-full">
+                    <Button variant="outline" size="md" className="w-full">
+                      <Phone className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                      Call {formatIndianPhone(primaryPhone)}
+                    </Button>
+                  </a>
+                ) : null}
+              </div>
+            ) : null}
           </div>
         </div>
       </div>

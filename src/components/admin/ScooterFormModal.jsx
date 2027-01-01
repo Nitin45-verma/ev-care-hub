@@ -256,7 +256,7 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.name}
             onChange={(e) => setField("name", e.target.value)}
-            placeholder="e.g. Ola S1 Pro"
+            placeholder="Scooter model name"
           />
           <Input
             label="Brand"
@@ -264,7 +264,7 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.brand}
             onChange={(e) => setField("brand", e.target.value)}
-            placeholder="e.g. Ola Electric"
+            placeholder="Brand name"
           />
         </div>
 
@@ -278,7 +278,7 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.priceRupees}
             onChange={(e) => setField("priceRupees", e.target.value)}
-            placeholder="134999"
+            placeholder="0"
           />
           <div className="space-y-1.5">
             <label
@@ -312,7 +312,7 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.rangeKm}
             onChange={(e) => setField("rangeKm", e.target.value)}
-            placeholder="195"
+            placeholder="0"
           />
           <Input
             label="Top Speed (km/h)"
@@ -323,7 +323,7 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.topSpeed}
             onChange={(e) => setField("topSpeed", e.target.value)}
-            placeholder="120"
+            placeholder="0"
           />
           <Input
             label="Charging (hours)"
@@ -335,7 +335,7 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.chargingHours}
             onChange={(e) => setField("chargingHours", e.target.value)}
-            placeholder="6.5"
+            placeholder="0"
           />
         </div>
 
@@ -346,14 +346,14 @@ export function ScooterFormModal({ isOpen, onClose, scooter, onSaved }) {
             required
             value={form.battery}
             onChange={(e) => setField("battery", e.target.value)}
-            placeholder="4 kWh Li-ion"
+            placeholder="Battery capacity & type"
           />
           <Input
             label="Colours (comma-separated)"
             id="scooter-colours"
             value={form.coloursText}
             onChange={(e) => setField("coloursText", e.target.value)}
-            placeholder="Matte White, Jet Black"
+            placeholder="Comma-separated colours"
           />
         </div>
 

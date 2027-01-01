@@ -4,7 +4,6 @@ import { MapPin, Clock, Phone, Instagram, ArrowUpRight } from "lucide-react";
 import { api } from "../../lib/api";
 import {
   BRAND_NAME,
-  DEFAULT_SHOP,
   formatFullAddress,
   formatIndianPhone,
   formatTime12h,
@@ -25,11 +24,15 @@ export function Footer() {
   });
 
   const centerName = settings?.centerName || BRAND_NAME;
-  const operatingHours = settings?.operatingHours || DEFAULT_SHOP.operatingHours;
-  const hours = `${operatingHours.days}: ${formatTime12h(operatingHours.open)} – ${formatTime12h(operatingHours.close)}`;
+  const operatingHours = settings?.operatingHours;
+  const hours =
+    operatingHours?.days && operatingHours?.open && operatingHours?.close
+      ? `${operatingHours.days}: ${formatTime12h(operatingHours.open)} – ${formatTime12h(operatingHours.close)}`
+      : "";
   const address = formatFullAddress(settings?.address);
   const phones = getAllShopPhones(settings);
-  const instagram = settings?.instagram ?? DEFAULT_SHOP.instagram;
+  const instagram = settings?.instagram || "";
+  const cityLabel = settings?.address?.city || "";
 
   return (
     <footer className="border-t border-white/10 bg-navy text-white print:hidden">
@@ -47,7 +50,8 @@ export function Footer() {
               />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-white/80">
-              Electric two-wheeler showroom, spare parts counter, and diagnostic service center in Jhotwara, Jaipur.
+              Electric two-wheeler showroom, spare parts counter, and diagnostic service center
+              {cityLabel ? ` in ${cityLabel}.` : "."}
             </p>
             {instagram ? (
               <div>
@@ -70,14 +74,18 @@ export function Footer() {
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
               Showroom &amp; Service Center
             </h3>
-            <p className="flex items-start gap-2.5">
-              <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <span className="leading-relaxed">{address}</span>
-            </p>
-            <p className="flex items-center gap-2.5">
-              <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <span>{hours}</span>
-            </p>
+            {address ? (
+              <p className="flex items-start gap-2.5">
+                <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span className="leading-relaxed">{address}</span>
+              </p>
+            ) : null}
+            {hours ? (
+              <p className="flex items-center gap-2.5">
+                <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
+                <span>{hours}</span>
+              </p>
+            ) : null}
             {phones.length > 0 ? (
               <div className="flex items-start gap-2.5">
                 <Phone className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
