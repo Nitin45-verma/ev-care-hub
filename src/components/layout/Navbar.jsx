@@ -123,15 +123,20 @@ export function Navbar() {
       <div className="mx-auto flex h-16 max-w-7xl items-center justify-between gap-3 px-4 sm:h-20 sm:px-6">
         <Link
           to="/"
-          className="flex min-w-0 items-center gap-2.5 rounded-xl text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
+          className="flex shrink-0 items-center gap-2.5 rounded-xl text-navy focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-brand-600"
         >
           <img
             src="/brand/logo-mark.png"
             alt={`${BRAND_NAME} logo`}
-            className="h-9 w-9 shrink-0 rounded-xl object-contain sm:h-11 sm:w-11"
+            className="h-11 w-11 shrink-0 rounded-xl object-contain"
           />
-          <span className="truncate font-display text-sm font-bold tracking-tight text-navy sm:text-base">
-            {BRAND_NAME}
+          <span className="flex flex-col leading-none whitespace-nowrap">
+            <span className="font-display text-base font-bold tracking-tight text-navy">
+              ElectroFix
+            </span>
+            <span className="mt-0.5 font-display text-[11px] font-bold tracking-wide text-accent">
+              EV Care
+            </span>
           </span>
         </Link>
 
@@ -224,29 +229,20 @@ export function Navbar() {
           <Link
             to="/cart"
             aria-label={`Cart with ${itemCount} items`}
-            className="inline-flex h-10 items-center gap-1.5 rounded-xl border border-border bg-surface px-2.5 text-xs font-semibold text-navy hover:bg-surface-tint"
+            className="inline-flex h-11 min-w-11 items-center justify-center gap-1.5 rounded-xl border border-border bg-surface px-3 text-xs font-semibold text-navy hover:bg-surface-tint"
           >
             <ShoppingCart className="h-4 w-4 shrink-0 text-brand-600" aria-hidden="true" />
-            <span className="hidden xs:inline">Cart</span>
             <span className="inline-flex h-5 min-w-5 items-center justify-center rounded-full bg-accent px-1.5 text-[11px] font-bold leading-none text-navy tabular-nums">
               {itemCount}
             </span>
           </Link>
-
-          {!isBootstrapping && !isAuthenticated ? (
-            <Link to="/login">
-              <Button variant="secondary" size="sm" className="!h-10 !px-3">
-                Login
-              </Button>
-            </Link>
-          ) : null}
 
           <Button
             variant="outline"
             size="sm"
             onClick={() => setMobileOpen(true)}
             aria-label="Open navigation menu"
-            className="!h-10 !w-10 !px-0 shrink-0"
+            className="!h-11 !w-11 !px-0 shrink-0"
           >
             <Menu className="h-5 w-5" />
           </Button>
@@ -271,7 +267,7 @@ export function Navbar() {
                   onClick={() => setMobileOpen(false)}
                   className={({ isActive }) =>
                     [
-                      "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                      "flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                       isActive
                         ? "bg-surface-tint text-navy"
                         : "text-ink-muted hover:bg-surface-muted hover:text-navy",
@@ -287,7 +283,7 @@ export function Navbar() {
             <a
               href="/#visit-us"
               onClick={handleContactClick}
-              className="flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy"
+              className="flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold text-ink-muted transition-colors hover:bg-surface-muted hover:text-navy"
             >
               <MapPin className="h-4 w-4 shrink-0" aria-hidden="true" />
               Contact
@@ -298,7 +294,7 @@ export function Navbar() {
               onClick={() => setMobileOpen(false)}
               className={({ isActive }) =>
                 [
-                  "flex items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                  "flex min-h-11 items-center justify-between gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                   isActive
                     ? "bg-surface-tint text-navy"
                     : "text-ink-muted hover:bg-surface-muted hover:text-navy",
@@ -318,7 +314,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                    "flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                     isActive
                       ? "bg-surface-tint text-navy"
                       : "text-ink-muted hover:bg-surface-muted hover:text-navy",
@@ -336,7 +332,7 @@ export function Navbar() {
                 onClick={() => setMobileOpen(false)}
                 className={({ isActive }) =>
                   [
-                    "flex items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
+                    "flex min-h-11 items-center gap-2.5 rounded-xl px-3 py-2.5 text-sm font-semibold transition-colors",
                     isActive
                       ? "bg-surface-tint text-navy"
                       : "text-ink-muted hover:bg-surface-muted hover:text-navy",
@@ -367,23 +363,23 @@ export function Navbar() {
                 </div>
                 <Button
                   variant="outline"
-                  className="w-full"
+                  className="min-h-11 w-full"
                   onClick={handleLogout}
                   isLoading={isLoggingOut}
                 >
                   <LogOut className="h-4 w-4" aria-hidden="true" />
-                  Sign out
+                  Logout
                 </Button>
               </div>
             ) : (
               <div className="grid grid-cols-2 gap-2">
                 <Link to="/login" onClick={() => setMobileOpen(false)}>
-                  <Button variant="outline" className="w-full">
-                    Sign in
+                  <Button variant="outline" className="min-h-11 w-full">
+                    Login
                   </Button>
                 </Link>
                 <Link to="/register" onClick={() => setMobileOpen(false)}>
-                  <Button variant="primary" className="w-full">
+                  <Button variant="primary" className="min-h-11 w-full">
                     Register
                   </Button>
                 </Link>
