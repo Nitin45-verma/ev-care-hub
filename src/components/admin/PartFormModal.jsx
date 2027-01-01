@@ -3,11 +3,15 @@ import { ImagePlus, Loader2, Trash2 } from "lucide-react";
 import { api, getApiErrorMessage } from "../../lib/api";
 import { formatPaise } from "../../lib/format";
 import {
-  getPartImageUrl,
+  GENERATION_MODELS,
   PART_CATEGORIES,
   PART_CATEGORY_LABELS,
-  VEHICLE_TYPE_LABELS,
-  VEHICLE_TYPES,
+  UNIVERSAL_COMPATIBILITY,
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  VEHICLE_MODEL_LABELS,
+  getCompatibilityKey,
+  getPartImageUrl,
 } from "../../lib/parts";
 import { Button, Input, Modal, useToast } from "../ui";
 
@@ -55,7 +59,7 @@ function buildInitialState(part) {
       slug: "",
       sku: "",
       category: "BRAKE",
-      vehicleType: "OLA_S1",
+      compatibility: [],
       description: "",
       priceRupees: "",
       discountType: "NONE",
@@ -74,7 +78,7 @@ function buildInitialState(part) {
     slug: part.slug || "",
     sku: part.sku || "",
     category: part.category || "BRAKE",
-    vehicleType: part.vehicleType || "OLA_S1",
+    compatibility: Array.isArray(part.compatibility) ? [...part.compatibility] : [],
     description: part.description || "",
     priceRupees: paiseToRupeeString(part.price),
     discountType: part.discountType || "NONE",
@@ -211,6 +215,17 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
       setFormError("SKU is required (uppercase letters, numbers, hyphens).");
       return;
     }
+    if (!Array.isArray(form.compatibility) || form.compatibility.length === 0) {
+      setFormError("Select at least one compatible model or Universal.");
+      return;
+    }
+    if (
+      form.compatibility.includes(UNIVERSAL_COMPATIBILITY) &&
+      form.compatibility.length > 1
+    ) {
+      setFormError("Universal cannot be combined with specific models.");
+      return;
+    }
     if (!form.description.trim()) {
       setFormError("Description is required.");
       return;
@@ -253,7 +268,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
       title: form.title.trim(),
       sku: cleanSku,
       category: form.category,
-      vehicleType: form.vehicleType,
+      compatibility: form.compatibility,
       description: form.description.trim(),
       price,
       discountType: form.discountType,
@@ -330,7 +345,7 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
           />
         </div>
 
-        <div className="grid gap-3 sm:grid-cols-3">
+        <div className="grid gap-3 sm:grid-cols-2">
           <div>
             <label className="mb-1.5 block text-sm font-medium text-ink">
               Category
@@ -348,23 +363,6 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
             </select>
           </div>
 
-          <div>
-            <label className="mb-1.5 block text-sm font-medium text-ink">
-              Vehicle Type
-            </label>
-            <select
-              value={form.vehicleType}
-              onChange={(e) => setField("vehicleType", e.target.value)}
-              className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
-            >
-              {VEHICLE_TYPES.map((vt) => (
-                <option key={vt} value={vt}>
-                  {VEHICLE_TYPE_LABELS[vt]}
-                </option>
-              ))}
-            </select>
-          </div>
-
           <Input
             label="Slug (optional)"
             value={form.slug}
@@ -373,9 +371,111 @@ export function PartFormModal({ isOpen, onClose, part, onSaved }) {
               setField("slug", formatSlugInput(form.slug, { trimTrailing: true }))
             }
             placeholder="auto-generated"
-            helperText="Lowercase kebab-case (e.g. ola-s1-rear-tyre). Leave blank to auto-generate."
+            helperText="Lowercase kebab-case. Leave blank to auto-generate."
           />
         </div>
+
+        <fieldset className="rounded-xl border border-border bg-canvas/50 p-3.5 space-y-3">
+          <div className="flex flex-wrap items-center justify-between gap-2">
+            <legend className="text-sm font-medium text-ink">
+              Vehicle Compatibility
+            </legend>
+            <label className="inline-flex items-center gap-2 rounded-lg border border-border bg-surface px-2.5 py-1 text-xs font-semibold text-navy cursor-pointer">
+              <input
+                type="checkbox"
+                checked={form.compatibility.includes(UNIVERSAL_COMPATIBILITY)}
+                onChange={(e) => {
+                  setField(
+                    "compatibility",
+                    e.target.checked ? [UNIVERSAL_COMPATIBILITY] : []
+                  );
+                }}
+                className="h-4 w-4 rounded border-border-strong text-brand-600 focus:ring-brand-600"
+              />
+              Universal (all models)
+            </label>
+          </div>
+
+          <p className="text-[11px] text-ink-muted">
+            Select one or more generation + model pairs. Selecting Universal clears specific models.
+          </p>
+
+          <div className="grid gap-3 sm:grid-cols-3">
+            {VEHICLE_GENERATIONS.map((gen) => {
+              const isUniversal = form.compatibility.includes(UNIVERSAL_COMPATIBILITY);
+              const genKeys = GENERATION_MODELS[gen].map((m) =>
+                getCompatibilityKey(gen, m)
+              );
+              const allChecked =
+                !isUniversal &&
+                genKeys.every((key) => form.compatibility.includes(key));
+
+              const toggleGenAll = (checked) => {
+                const withoutGen = form.compatibility.filter(
+                  (key) => key !== UNIVERSAL_COMPATIBILITY && !genKeys.includes(key)
+                );
+                setField(
+                  "compatibility",
+                  checked ? [...withoutGen, ...genKeys] : withoutGen
+                );
+              };
+
+              const toggleModel = (key, checked) => {
+                const base = form.compatibility.filter(
+                  (item) => item !== UNIVERSAL_COMPATIBILITY && item !== key
+                );
+                setField("compatibility", checked ? [...base, key] : base);
+              };
+
+              return (
+                <div
+                  key={gen}
+                  className={[
+                    "rounded-lg border border-border bg-surface p-2.5 space-y-2",
+                    isUniversal ? "opacity-55" : "",
+                  ].join(" ")}
+                >
+                  <label className="flex items-center justify-between gap-2 border-b border-border/70 pb-1.5 text-xs font-semibold text-navy cursor-pointer">
+                    <span>{VEHICLE_GENERATION_LABELS[gen]}</span>
+                    <span className="inline-flex items-center gap-1 font-normal text-ink-muted">
+                      <input
+                        type="checkbox"
+                        disabled={isUniversal}
+                        checked={allChecked}
+                        onChange={(e) => toggleGenAll(e.target.checked)}
+                        className="h-3.5 w-3.5 rounded border-border-strong text-brand-600 focus:ring-brand-600"
+                      />
+                      All
+                    </span>
+                  </label>
+
+                  <div className="space-y-1.5">
+                    {GENERATION_MODELS[gen].map((modelKey) => {
+                      const fullKey = getCompatibilityKey(gen, modelKey);
+                      const checked =
+                        !isUniversal && form.compatibility.includes(fullKey);
+                      return (
+                        <label
+                          key={fullKey}
+                          className="flex items-center gap-2 text-xs text-ink cursor-pointer"
+                        >
+                          <input
+                            type="checkbox"
+                            disabled={isUniversal}
+                            checked={checked}
+                            onChange={(e) => toggleModel(fullKey, e.target.checked)}
+                            className="h-3.5 w-3.5 rounded border-border-strong text-brand-600 focus:ring-brand-600"
+                          />
+                          {VEHICLE_MODEL_LABELS[modelKey]}
+                        </label>
+                      );
+                    })}
+                  </div>
+                </div>
+              );
+            })}
+          </div>
+        </fieldset>
 
         <div>
           <label className="mb-1.5 block text-sm font-medium text-ink">

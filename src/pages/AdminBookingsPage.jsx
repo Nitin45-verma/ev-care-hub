@@ -13,7 +13,11 @@ import {
 import { api, getApiErrorMessage } from "../lib/api";
 import { formatKolkataDateLabel } from "../lib/date";
 import { formatPaise } from "../lib/format";
-import { VEHICLE_TYPE_LABELS } from "../lib/parts";
+import {
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  formatAppointmentVehicle,
+} from "../lib/parts";
 import { Badge, Button, Input, Modal, Skeleton, useToast } from "../components/ui";
 
 const APPOINTMENT_STATUSES = [
@@ -103,7 +107,7 @@ export function AdminBookingsPage() {
       const params = { page, limit: 12 };
       if (statusFilter) params.status = statusFilter;
       if (dateFilter) params.date = dateFilter;
-      if (vehicleFilter) params.vehicleType = vehicleFilter;
+      if (vehicleFilter) params.generation = vehicleFilter;
       if (serviceFilter) params.serviceType = serviceFilter;
 
       const res = await api.get("/admin/appointments", { params });
@@ -323,7 +327,7 @@ export function AdminBookingsPage() {
             htmlFor="booking-vehicle-filter"
             className="mb-1 block text-xs font-medium text-ink-muted"
           >
-            Vehicle
+            Generation
           </label>
           <select
             id="booking-vehicle-filter"
@@ -334,8 +338,12 @@ export function AdminBookingsPage() {
             }}
             className="w-full rounded-lg border border-border bg-surface px-3 py-2 text-sm text-ink focus:border-brand-500 focus:outline-none"
           >
-            <option value="">All vehicles</option>
-            <option value="OLA_S1">Ola S1</option>
+            <option value="">All generations</option>
+            {VEHICLE_GENERATIONS.map((gen) => (
+              <option key={gen} value={gen}>
+                {VEHICLE_GENERATION_LABELS[gen]}
+              </option>
+            ))}
           </select>
         </div>
 
@@ -432,8 +440,7 @@ export function AdminBookingsPage() {
 
                   <p className="text-sm font-semibold text-ink">
                     {appt.userId?.name || "Customer"} —{" "}
-                    {VEHICLE_TYPE_LABELS[appt.vehicleType] || appt.vehicleType} (
-                    {appt.model})
+                    {formatAppointmentVehicle(appt)}
                   </p>
 
                   <p className="text-xs text-ink-muted">

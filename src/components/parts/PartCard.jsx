@@ -9,10 +9,10 @@ import { getCardLiftMotion } from "../../lib/motion";
 import {
   PART_CATEGORY_LABELS,
   PART_IMAGE_FALLBACK,
-  VEHICLE_TYPE_LABELS,
   formatDiscountLabel,
   getPartImageUrl,
   getStockBadgeInfo,
+  groupCompatibilityByGeneration,
 } from "../../lib/parts";
 import { Badge, Button, useToast } from "../ui";
 import { ReplaceOnCenterDrawer } from "./ReplaceOnCenterDrawer";
@@ -30,8 +30,7 @@ export function PartCard({ part }) {
   const discountLabel = formatDiscountLabel(part);
   const stockInfo = getStockBadgeInfo(part);
   const hasDiscount = Boolean(part?.discountAmount > 0 && part?.price > part?.finalPrice);
-  const compatibilityLabel =
-    VEHICLE_TYPE_LABELS[part?.vehicleType] || part?.vehicleType || "EV";
+  const compat = groupCompatibilityByGeneration(part?.compatibility);
   const categoryLabel =
     PART_CATEGORY_LABELS[part?.category] || part?.category || "Part";
 
@@ -91,9 +90,21 @@ export function PartCard({ part }) {
         <div className="flex flex-1 flex-col justify-between gap-3 p-4">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center justify-between gap-1.5">
-              <Badge variant="info">{compatibilityLabel}</Badge>
               <Badge variant={stockInfo.variant}>{stockInfo.label}</Badge>
+              {compat.isUniversal ? (
+                <Badge variant="info">Universal</Badge>
+              ) : null}
             </div>
+
+            {!compat.isUniversal && !compat.isEmpty ? (
+              <div className="flex flex-wrap gap-1.5">
+                {compat.groups.map((group) => (
+                  <Badge key={group.generation} variant="info">
+                    {group.label}: {group.models.map((m) => m.label).join(", ")}
+                  </Badge>
+                ))}
+              </div>
+            ) : null}
 
             <div>
               <Link

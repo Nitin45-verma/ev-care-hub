@@ -1,7 +1,22 @@
 import { formatPaise } from "./format";
 
+export {
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  VEHICLE_MODEL_LABELS,
+  GENERATION_MODELS,
+  UNIVERSAL_COMPATIBILITY,
+  COMPATIBILITY_VALUES,
+  getCompatibilityKey,
+  getModelsForGeneration,
+  isValidGenerationModel,
+  groupCompatibilityByGeneration,
+  formatAppointmentVehicle,
+} from "./vehicles";
+
+// Legacy label kept strictly for displaying older database records.
 export const VEHICLE_TYPE_LABELS = {
-  OLA_S1: "Ola S1",
+  OLA_S1: "Legacy OLA_S1",
   UNIVERSAL: "Universal",
 };
 

@@ -11,7 +11,7 @@ import {
   XCircle,
 } from "lucide-react";
 import { formatKolkataDateLabel } from "../../lib/date";
-import { VEHICLE_TYPE_LABELS } from "../../lib/parts";
+import { formatAppointmentVehicle } from "../../lib/parts";
 import { Badge, Button, Modal } from "../ui";
 
 const TIMELINE_STEPS = [
@@ -82,9 +82,7 @@ export function AppointmentTimeline({
             ) : null}
           </div>
           <p className="text-sm text-ink-muted">
-            {VEHICLE_TYPE_LABELS[appointment.vehicleType] ||
-              appointment.vehicleType}{" "}
-            — <span className="font-medium text-ink">{appointment.model}</span>
+            {formatAppointmentVehicle(appointment)}
           </p>
         </div>
 

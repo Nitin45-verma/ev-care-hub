@@ -10,12 +10,16 @@ import {
 } from "lucide-react";
 import { api, getApiErrorMessage } from "../lib/api";
 import { formatKolkataDateLabel, getKolkataTodayIso } from "../lib/date";
+import {
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  VEHICLE_MODEL_LABELS,
+  formatAppointmentVehicle,
+  getModelsForGeneration,
+  isValidGenerationModel,
+} from "../lib/vehicles";
 import { Badge, Button, Input, useToast } from "../components/ui";
 import { SlotPickerGrid } from "../components/parts/SlotPickerGrid";
-
-const VEHICLE_OPTIONS = [
-  { value: "OLA_S1", label: "Ola S1 Scooter" },
-];
 
 const SERVICE_OPTIONS = [
   { value: "ROUTINE", label: "Routine Servicing" },
@@ -29,7 +33,7 @@ export function AppointmentsPage() {
   const queryClient = useQueryClient();
   const todayIso = getKolkataTodayIso();
 
-  const [vehicleType, setVehicleType] = useState("OLA_S1");
+  const [generation, setGeneration] = useState("");
   const [model, setModel] = useState("");
   const [serviceType, setServiceType] = useState("ROUTINE");
   const [notes, setNotes] = useState("");
@@ -42,10 +46,15 @@ export function AppointmentsPage() {
   const [isSubmitting, setIsSubmitting] = useState(false);
   const [confirmedAppointment, setConfirmedAppointment] = useState(null);
 
+  const availableModels = generation ? getModelsForGeneration(generation) : [];
+
   const validate = () => {
     const errors = {};
-    if (!model.trim()) {
-      errors.model = "Please enter your vehicle model.";
+    if (!generation) {
+      errors.generation = "Please select your scooter generation.";
+    }
+    if (!model || !isValidGenerationModel(generation, model)) {
+      errors.model = "Please select your scooter model.";
     }
     if (!date || date < todayIso) {
       errors.date = "Please choose today or a future date (IST).";
@@ -65,8 +74,8 @@ export function AppointmentsPage() {
     setIsSubmitting(true);
     try {
       const res = await api.post("/appointments", {
-        vehicleType,
-        model: model.trim(),
+        generation,
+        model,
         serviceType,
         date,
         timeSlot,
@@ -144,9 +153,7 @@ export function AppointmentsPage() {
             <div className="flex items-center justify-between gap-2">
               <span className="text-ink-muted">Vehicle</span>
               <span className="font-medium text-ink">
-                {VEHICLE_OPTIONS.find((v) => v.value === confirmedAppointment.vehicleType)?.label ||
-                  confirmedAppointment.vehicleType}{" "}
-                — {confirmedAppointment.model}
+                {formatAppointmentVehicle(confirmedAppointment)}
               </span>
             </div>
             <div className="flex items-center justify-between gap-2">
@@ -188,7 +195,11 @@ export function AppointmentsPage() {
   }
 
   const selectedVehicleLabel =
-    VEHICLE_OPTIONS.find((v) => v.value === vehicleType)?.label || vehicleType;
+    generation && model
+      ? `${VEHICLE_GENERATION_LABELS[generation]} · ${VEHICLE_MODEL_LABELS[model] || model}`
+      : generation
+        ? VEHICLE_GENERATION_LABELS[generation]
+        : "—";
   const selectedServiceLabel =
     SERVICE_OPTIONS.find((s) => s.value === serviceType)?.label || serviceType;
 
@@ -222,38 +233,73 @@ export function AppointmentsPage() {
           <div className="grid gap-4 sm:grid-cols-2">
             <div>
               <label
-                htmlFor="booking-vehicle-type"
+                htmlFor="booking-generation"
                 className="mb-1.5 block text-sm font-medium text-ink"
               >
-                Vehicle type
+                Generation
               </label>
               <select
-                id="booking-vehicle-type"
-                value={vehicleType}
-                onChange={(e) => setVehicleType(e.target.value)}
+                id="booking-generation"
+                value={generation}
+                onChange={(e) => {
+                  setGeneration(e.target.value);
+                  setModel("");
+                  setFieldErrors((prev) => ({
+                    ...prev,
+                    generation: undefined,
+                    model: undefined,
+                  }));
+                }}
                 className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
               >
-                {VEHICLE_OPTIONS.map((v) => (
-                  <option key={v.value} value={v.value}>
-                    {v.label}
+                <option value="">Select generation</option>
+                {VEHICLE_GENERATIONS.map((gen) => (
+                  <option key={gen} value={gen}>
+                    {VEHICLE_GENERATION_LABELS[gen]}
                   </option>
                 ))}
               </select>
+              {fieldErrors.generation ? (
+                <p className="mt-1 text-xs font-medium text-danger-600">
+                  {fieldErrors.generation}
+                </p>
+              ) : null}
             </div>
 
-            <Input
-              label="Vehicle model"
-              value={model}
-              onChange={(e) => {
-                setModel(e.target.value);
-                if (fieldErrors.model) {
-                  setFieldErrors((prev) => ({ ...prev, model: undefined }));
-                }
-              }}
-              error={fieldErrors.model}
-              placeholder="Enter your scooter model"
-              maxLength={80}
-            />
+            <div>
+              <label
+                htmlFor="booking-model"
+                className="mb-1.5 block text-sm font-medium text-ink"
+              >
+                Model
+              </label>
+              <select
+                id="booking-model"
+                value={model}
+                disabled={!generation}
+                onChange={(e) => {
+                  setModel(e.target.value);
+                  if (fieldErrors.model) {
+                    setFieldErrors((prev) => ({ ...prev, model: undefined }));
+                  }
+                }}
+                className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+              >
+                <option value="">
+                  {generation ? "Select model" : "Select generation first"}
+                </option>
+                {availableModels.map((modelKey) => (
+                  <option key={modelKey} value={modelKey}>
+                    {VEHICLE_MODEL_LABELS[modelKey]}
+                  </option>
+                ))}
+              </select>
+              {fieldErrors.model ? (
+                <p className="mt-1 text-xs font-medium text-danger-600">
+                  {fieldErrors.model}
+                </p>
+              ) : null}
+            </div>
           </div>
 
           <div className="grid gap-4 sm:grid-cols-2">
@@ -355,12 +401,6 @@ export function AppointmentsPage() {
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Vehicle</dt>
               <dd className="font-medium text-ink text-right">{selectedVehicleLabel}</dd>
-            </div>
-            <div className="flex items-center justify-between gap-2">
-              <dt className="text-ink-muted">Model</dt>
-              <dd className="font-medium text-ink text-right">
-                {model.trim() || "—"}
-              </dd>
             </div>
             <div className="flex items-center justify-between gap-2">
               <dt className="text-ink-muted">Service</dt>

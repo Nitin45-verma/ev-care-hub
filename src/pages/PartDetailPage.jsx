@@ -15,10 +15,10 @@ import { formatPaise } from "../lib/format";
 import {
   PART_CATEGORY_LABELS,
   PART_IMAGE_FALLBACK,
-  VEHICLE_TYPE_LABELS,
   formatDiscountLabel,
   getPartImageUrl,
   getStockBadgeInfo,
+  groupCompatibilityByGeneration,
 } from "../lib/parts";
 import { Badge, Button, Skeleton, useToast } from "../components/ui";
 import { ReplaceOnCenterDrawer } from "../components/parts/ReplaceOnCenterDrawer";
@@ -124,8 +124,7 @@ export function PartDetailPage() {
   const discountLabel = formatDiscountLabel(part);
   const stockInfo = getStockBadgeInfo(part);
   const hasDiscount = Boolean(part.discountAmount > 0 && part.price > part.finalPrice);
-  const compatibilityLabel =
-    VEHICLE_TYPE_LABELS[part.vehicleType] || part.vehicleType;
+  const compat = groupCompatibilityByGeneration(part.compatibility);
   const categoryLabel = PART_CATEGORY_LABELS[part.category] || part.category;
 
   const handleBuyClick = () => {
@@ -219,9 +218,39 @@ export function PartDetailPage() {
         <div className="rounded-2xl border border-border bg-surface p-5 shadow-card space-y-5 sm:p-6">
           <div className="space-y-2">
             <div className="flex flex-wrap items-center gap-2">
-              <Badge variant="info">{compatibilityLabel}</Badge>
               <Badge variant="neutral">{categoryLabel}</Badge>
               <Badge variant={stockInfo.variant}>{stockInfo.label}</Badge>
+            </div>
+
+            <div className="rounded-xl border border-border bg-canvas/60 p-3 space-y-1.5">
+              <p className="text-xs font-semibold uppercase tracking-wide text-ink-subtle">
+                Compatibility
+              </p>
+              {compat.isUniversal ? (
+                <Badge variant="info">Universal (all models)</Badge>
+              ) : compat.isEmpty ? (
+                <p className="text-xs text-ink-muted">
+                  Compatibility not specified yet.
+                </p>
+              ) : (
+                <div className="space-y-1.5">
+                  {compat.groups.map((group) => (
+                    <div
+                      key={group.generation}
+                      className="flex flex-wrap items-center gap-1.5 text-xs"
+                    >
+                      <span className="font-semibold text-navy min-w-[48px]">
+                        {group.label}:
+                      </span>
+                      {group.models.map((m) => (
+                        <Badge key={m.key} variant="info">
+                          {m.label}
+                        </Badge>
+                      ))}
+                    </div>
+                  ))}
+                </div>
+              )}
             </div>
 
             <h1 className="text-xl font-bold tracking-tight text-ink sm:text-2xl">

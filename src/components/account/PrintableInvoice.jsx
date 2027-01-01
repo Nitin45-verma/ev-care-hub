@@ -1,6 +1,6 @@
 import { formatKolkataDateLabel } from "../../lib/date";
 import { formatPaise } from "../../lib/format";
-import { VEHICLE_TYPE_LABELS } from "../../lib/parts";
+import { formatAppointmentVehicle } from "../../lib/parts";
 import {
   BRAND_NAME,
   formatFullAddress,
@@ -172,9 +172,7 @@ export function PrintableInvoice({ order, customer, settings }) {
                 {order.appointment.timeSlot}
               </p>
               <p>
-                {VEHICLE_TYPE_LABELS[order.appointment.vehicleType] ||
-                  order.appointment.vehicleType}{" "}
-                ({order.appointment.model})
+                {formatAppointmentVehicle(order.appointment)}
                 {order.appointment.bayNumber
                   ? ` • Bay #${order.appointment.bayNumber}`
                   : ""}

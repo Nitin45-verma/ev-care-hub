@@ -13,11 +13,13 @@ import {
 import { api, getApiErrorMessage } from "../lib/api";
 import { formatPaise } from "../lib/format";
 import {
-  getPartImageUrl,
   PART_CATEGORIES,
   PART_CATEGORY_LABELS,
-  VEHICLE_TYPE_LABELS,
-  VEHICLE_TYPES,
+  UNIVERSAL_COMPATIBILITY,
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  getPartImageUrl,
+  groupCompatibilityByGeneration,
 } from "../lib/parts";
 import { Badge, Button, Input, Modal, Skeleton, useToast } from "../components/ui";
 import { PartFormModal } from "../components/admin/PartFormModal";
@@ -29,7 +31,7 @@ export function AdminPartsPage() {
   const [searchInput, setSearchInput] = useState("");
   const [search, setSearch] = useState("");
   const [category, setCategory] = useState("");
-  const [vehicleType, setVehicleType] = useState("");
+  const [compatFilter, setCompatFilter] = useState("");
   const [isActiveFilter, setIsActiveFilter] = useState("");
   const [page, setPage] = useState(1);
 
@@ -40,13 +42,19 @@ export function AdminPartsPage() {
   const { data, isLoading, isError, error, refetch } = useQuery({
     queryKey: [
       "admin-parts",
-      { search, category, vehicleType, isActiveFilter, page },
+      { search, category, compatFilter, isActiveFilter, page },
     ],
     queryFn: async () => {
       const params = { page, limit: 10, sort: "newest" };
       if (search) params.search = search;
       if (category) params.category = category;
-      if (vehicleType) params.vehicleType = vehicleType;
+      if (compatFilter === "NEEDS_COMPATIBILITY") {
+        params.needsCompatibility = "true";
+      } else if (compatFilter === UNIVERSAL_COMPATIBILITY) {
+        params.compatibility = UNIVERSAL_COMPATIBILITY;
+      } else if (compatFilter) {
+        params.generation = compatFilter;
+      }
       if (isActiveFilter) params.isActive = isActiveFilter;
 
       const res = await api.get("/admin/parts", { params });
@@ -112,7 +120,7 @@ export function AdminPartsPage() {
     setSearchInput("");
     setSearch("");
     setCategory("");
-    setVehicleType("");
+    setCompatFilter("");
     setIsActiveFilter("");
     setPage(1);
   };
@@ -176,18 +184,20 @@ export function AdminPartsPage() {
           </select>
 
           <select
-            aria-label="Filter by vehicle type"
-            value={vehicleType}
+            aria-label="Filter by compatibility"
+            value={compatFilter}
             onChange={(e) => {
-              setVehicleType(e.target.value);
+              setCompatFilter(e.target.value);
               setPage(1);
             }}
             className="h-9 w-full rounded-lg border border-border-strong bg-surface px-2.5 text-xs font-medium text-ink focus:border-brand-600 focus:outline-none"
           >
-            <option value="">All Vehicles</option>
-            {VEHICLE_TYPES.map((vt) => (
-              <option key={vt} value={vt}>
-                {VEHICLE_TYPE_LABELS[vt]}
+            <option value="">All Compatibility</option>
+            <option value="NEEDS_COMPATIBILITY">Needs compatibility</option>
+            <option value={UNIVERSAL_COMPATIBILITY}>Universal</option>
+            {VEHICLE_GENERATIONS.map((gen) => (
+              <option key={gen} value={gen}>
+                {VEHICLE_GENERATION_LABELS[gen]}
               </option>
             ))}
           </select>
@@ -296,11 +306,29 @@ export function AdminPartsPage() {
                       </div>
                     </td>
 
-                    <td className="py-3 px-3 text-xs">
-                      <p className="font-medium text-ink">
-                        {VEHICLE_TYPE_LABELS[part.vehicleType] ||
-                          part.vehicleType}
-                      </p>
+                    <td className="py-3 px-3 text-xs space-y-1">
+                      {(() => {
+                        const compat = groupCompatibilityByGeneration(
+                          part.compatibility
+                        );
+                        if (compat.isEmpty || part.needsCompatibility) {
+                          return (
+                            <Badge variant="warning">Needs compatibility</Badge>
+                          );
+                        }
+                        if (compat.isUniversal) {
+                          return <Badge variant="info">Universal</Badge>;
+                        }
+                        return (
+                          <div className="space-y-0.5">
+                            {compat.groups.map((g) => (
+                              <p key={g.generation} className="font-medium text-ink">
+                                {g.label}: {g.models.map((m) => m.label).join(", ")}
+                              </p>
+                            ))}
+                          </div>
+                        );
+                      })()}
                       <p className="text-ink-muted">
                         {PART_CATEGORY_LABELS[part.category] || part.category}
                       </p>

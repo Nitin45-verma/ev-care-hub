@@ -11,7 +11,7 @@ import {
 import { api, getApiErrorMessage } from "../lib/api";
 import { formatKolkataDateLabel } from "../lib/date";
 import { formatPaise } from "../lib/format";
-import { VEHICLE_TYPE_LABELS } from "../lib/parts";
+import { formatAppointmentVehicle } from "../lib/parts";
 import { Badge, Button, Skeleton } from "../components/ui";
 
 export function AdminDashboardPage() {
@@ -225,7 +225,7 @@ export function AdminDashboardPage() {
                     </p>
                     <p className="text-xs text-ink-muted">
                       {formatKolkataDateLabel(appt.date)} • {appt.timeSlot} •{" "}
-                      {VEHICLE_TYPE_LABELS[appt.vehicleType] || appt.vehicleType}
+                      {formatAppointmentVehicle(appt)}
                     </p>
                   </div>
                   <Badge variant="warning">{appt.serviceType}</Badge>

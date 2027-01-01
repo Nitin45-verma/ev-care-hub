@@ -54,6 +54,7 @@ function toCartItemSnapshot(part, fulfillmentType, qty) {
     slug: part.slug,
     title: part.title,
     sku: part.sku,
+    compatibility: Array.isArray(part.compatibility) ? part.compatibility : [],
     vehicleType: part.vehicleType,
     imageUrl: part.images?.[0]?.url || "",
     qty,

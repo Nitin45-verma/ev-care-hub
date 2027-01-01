@@ -15,8 +15,11 @@ import {
   PART_CATEGORIES,
   PART_CATEGORY_LABELS,
   PART_SORT_OPTIONS,
-  VEHICLE_TYPES,
-  VEHICLE_TYPE_LABELS,
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  VEHICLE_MODEL_LABELS,
+  getModelsForGeneration,
+  isValidGenerationModel,
 } from "../lib/parts";
 import { Button, Input, SkeletonCard } from "../components/ui";
 import { PartCard } from "../components/parts/PartCard";
@@ -32,9 +35,12 @@ export function PartsPage() {
   const [searchParams, setSearchParams] = useSearchParams();
 
   const urlSearch = searchParams.get("search") || "";
-  const vehicleType = VEHICLE_TYPES.includes(searchParams.get("vehicleType"))
-    ? searchParams.get("vehicleType")
-    : "";
+  const rawGen = searchParams.get("generation") || "";
+  const generation = VEHICLE_GENERATIONS.includes(rawGen) ? rawGen : "";
+  const rawModel = searchParams.get("model") || "";
+  const model =
+    generation && isValidGenerationModel(generation, rawModel) ? rawModel : "";
+  const availableModels = generation ? getModelsForGeneration(generation) : [];
   const category = PART_CATEGORIES.includes(searchParams.get("category"))
     ? searchParams.get("category")
     : "";
@@ -104,8 +110,22 @@ export function PartsPage() {
     setSearchParams({});
   };
 
+  const updateGeneration = (nextGen) => {
+    setSearchParams((prev) => {
+      const next = new URLSearchParams(prev);
+      if (nextGen) {
+        next.set("generation", nextGen);
+      } else {
+        next.delete("generation");
+      }
+      next.delete("model");
+      next.delete("page");
+      return next;
+    });
+  };
+
   const hasActiveFilters = Boolean(
-    urlSearch || vehicleType || category || sort !== "newest"
+    urlSearch || generation || model || category || sort !== "newest"
   );
 
   const {
@@ -118,7 +138,15 @@ export function PartsPage() {
   } = useQuery({
     queryKey: [
       "parts",
-      { search: urlSearch, vehicleType, category, sort, page, limit: PAGE_LIMIT },
+      {
+        search: urlSearch,
+        generation,
+        model,
+        category,
+        sort,
+        page,
+        limit: PAGE_LIMIT,
+      },
     ],
     queryFn: async () => {
       const params = {
@@ -127,7 +155,8 @@ export function PartsPage() {
         sort,
       };
       if (urlSearch) params.search = urlSearch;
-      if (vehicleType) params.vehicleType = vehicleType;
+      if (generation) params.generation = generation;
+      if (model) params.model = model;
       if (category) params.category = category;
 
       const res = await api.get("/parts", { params });
@@ -168,7 +197,7 @@ export function PartsPage() {
         aria-label="Filter parts"
         className="rounded-xl border border-border bg-surface p-4 shadow-card space-y-3"
       >
-        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-5">
           <Input
             label="Search"
             value={searchInput}
@@ -194,21 +223,46 @@ export function PartsPage() {
 
           <div>
             <label
-              htmlFor="filter-vehicle-type"
+              htmlFor="filter-generation"
               className="mb-1.5 block text-sm font-medium text-ink"
             >
-              Vehicle compatibility
+              Generation
             </label>
             <select
-              id="filter-vehicle-type"
-              value={vehicleType}
-              onChange={(e) => updateFilter("vehicleType", e.target.value)}
+              id="filter-generation"
+              value={generation}
+              onChange={(e) => updateGeneration(e.target.value)}
               className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
             >
-              <option value="">All vehicles</option>
-              {VEHICLE_TYPES.map((type) => (
-                <option key={type} value={type}>
-                  {VEHICLE_TYPE_LABELS[type]}
+              <option value="">All generations</option>
+              {VEHICLE_GENERATIONS.map((gen) => (
+                <option key={gen} value={gen}>
+                  {VEHICLE_GENERATION_LABELS[gen]}
+                </option>
+              ))}
+            </select>
+          </div>
+
+          <div>
+            <label
+              htmlFor="filter-model"
+              className="mb-1.5 block text-sm font-medium text-ink"
+            >
+              Model
+            </label>
+            <select
+              id="filter-model"
+              value={model}
+              disabled={!generation}
+              onChange={(e) => updateFilter("model", e.target.value)}
+              className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+            >
+              <option value="">
+                {generation ? "All models in generation" : "Select generation first"}
+              </option>
+              {availableModels.map((modelKey) => (
+                <option key={modelKey} value={modelKey}>
+                  {VEHICLE_MODEL_LABELS[modelKey]}
                 </option>
               ))}
             </select>
@@ -263,7 +317,9 @@ export function PartsPage() {
         {hasActiveFilters ? (
           <div className="flex flex-wrap items-center justify-between gap-2 border-t border-border pt-3">
             <p className="text-xs text-ink-muted">
-              Active filters applied
+              {generation
+                ? "Showing matching and Universal parts."
+                : "Active filters applied."}
             </p>
             <Button variant="ghost" size="sm" onClick={clearAllFilters}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />

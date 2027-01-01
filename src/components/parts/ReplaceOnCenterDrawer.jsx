@@ -5,25 +5,30 @@ import { api } from "../../lib/api";
 import { addReplacementItemToCart, getCart } from "../../lib/cart";
 import { formatKolkataDateLabel, getKolkataTodayIso } from "../../lib/date";
 import { formatPaise } from "../../lib/format";
-import { VEHICLE_TYPE_LABELS } from "../../lib/parts";
+import {
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  VEHICLE_MODEL_LABELS,
+  formatAppointmentVehicle,
+  getModelsForGeneration,
+  isValidGenerationModel,
+} from "../../lib/parts";
 import { Badge, Button, Drawer, Input, Skeleton, useToast } from "../ui";
 import { SlotPickerGrid } from "./SlotPickerGrid";
-
-const SERVICE_VEHICLES = [
-  { value: "OLA_S1", label: "Ola S1 Scooter" },
-];
 
 export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
   const { toast } = useToast();
   const todayIso = getKolkataTodayIso();
 
   const [mode, setMode] = useState("NEW_SLOT");
-  const [vehicleType, setVehicleType] = useState("OLA_S1");
+  const [generation, setGeneration] = useState("");
   const [model, setModel] = useState("");
   const [date, setDate] = useState(todayIso);
   const [timeSlot, setTimeSlot] = useState("");
   const [selectedAppointmentId, setSelectedAppointmentId] = useState("");
   const [formError, setFormError] = useState("");
+
+  const availableModels = generation ? getModelsForGeneration(generation) : [];
 
   useEffect(() => {
     if (!isOpen || !part) return;
@@ -38,14 +43,21 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
       setTimeSlot("");
     } else if (existing?.mode === "NEW_SLOT") {
       setMode("NEW_SLOT");
-      setVehicleType("OLA_S1");
-      setModel(existing.model || "");
+      const nextGen = VEHICLE_GENERATIONS.includes(existing.generation)
+        ? existing.generation
+        : "";
+      setGeneration(nextGen);
+      setModel(
+        nextGen && isValidGenerationModel(nextGen, existing.model)
+          ? existing.model
+          : ""
+      );
       setDate(existing.date && existing.date >= todayIso ? existing.date : todayIso);
       setTimeSlot(existing.timeSlot || "");
       setSelectedAppointmentId("");
     } else {
       setMode("NEW_SLOT");
-      setVehicleType("OLA_S1");
+      setGeneration("");
       setModel("");
       setDate(todayIso);
       setTimeSlot("");
@@ -89,8 +101,12 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
     setFormError("");
 
     if (mode === "NEW_SLOT") {
-      if (!model.trim()) {
-        setFormError("Please enter your vehicle model.");
+      if (!generation) {
+        setFormError("Please select your scooter generation.");
+        return;
+      }
+      if (!model || !isValidGenerationModel(generation, model)) {
+        setFormError("Please select your scooter model.");
         return;
       }
       if (!date || date < todayIso) {
@@ -104,8 +120,8 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
 
       addReplacementItemToCart(part, {
         mode: "NEW_SLOT",
-        vehicleType,
-        model: model.trim(),
+        generation,
+        model,
         date,
         timeSlot,
         notes: "",
@@ -134,6 +150,7 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
       appointmentSummary: {
         date: chosenAppt.date,
         timeSlot: chosenAppt.timeSlot,
+        generation: chosenAppt.generation,
         vehicleType: chosenAppt.vehicleType,
         model: chosenAppt.model,
         status: chosenAppt.status,
@@ -159,9 +176,6 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
       <div className="space-y-5">
         <div className="rounded-xl border border-border bg-canvas p-3.5 space-y-1">
           <div className="flex items-center justify-between gap-2">
-            <Badge variant="info">
-              {VEHICLE_TYPE_LABELS[part.vehicleType] || part.vehicleType}
-            </Badge>
             <span className="text-xs text-ink-subtle">SKU: {part.sku}</span>
           </div>
           <h3 className="text-sm font-semibold text-ink pt-1">{part.title}</h3>
@@ -240,32 +254,53 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
           <div className="space-y-4">
             <div>
               <label
-                htmlFor="drawer-vehicle-type"
+                htmlFor="drawer-generation"
                 className="mb-1.5 block text-sm font-medium text-ink"
               >
-                Vehicle type
+                Generation
               </label>
               <select
-                id="drawer-vehicle-type"
-                value={vehicleType}
-                onChange={(e) => setVehicleType(e.target.value)}
+                id="drawer-generation"
+                value={generation}
+                onChange={(e) => {
+                  setGeneration(e.target.value);
+                  setModel("");
+                }}
                 className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
               >
-                {SERVICE_VEHICLES.map((v) => (
-                  <option key={v.value} value={v.value}>
-                    {v.label}
+                <option value="">Select generation</option>
+                {VEHICLE_GENERATIONS.map((gen) => (
+                  <option key={gen} value={gen}>
+                    {VEHICLE_GENERATION_LABELS[gen]}
                   </option>
                 ))}
               </select>
             </div>
 
-            <Input
-              label="Vehicle model"
-              value={model}
-              onChange={(e) => setModel(e.target.value)}
-              placeholder="Enter your scooter model"
-              maxLength={80}
-            />
+            <div>
+              <label
+                htmlFor="drawer-model"
+                className="mb-1.5 block text-sm font-medium text-ink"
+              >
+                Model
+              </label>
+              <select
+                id="drawer-model"
+                value={model}
+                disabled={!generation}
+                onChange={(e) => setModel(e.target.value)}
+                className="h-10 w-full rounded-lg border border-border-strong bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle focus:border-brand-600 focus:outline-none focus:ring-2 focus:ring-brand-600/20"
+              >
+                <option value="">
+                  {generation ? "Select model" : "Select generation first"}
+                </option>
+                {availableModels.map((modelKey) => (
+                  <option key={modelKey} value={modelKey}>
+                    {VEHICLE_MODEL_LABELS[modelKey]}
+                  </option>
+                ))}
+              </select>
+            </div>
 
             <Input
               label="Preferred date (IST)"
@@ -332,7 +367,7 @@ export function ReplaceOnCenterDrawer({ part, isOpen, onClose }) {
                         <Badge variant="info">{appt.status}</Badge>
                       </div>
                       <p className="text-xs text-ink-muted">
-                        {VEHICLE_TYPE_LABELS[appt.vehicleType] || appt.vehicleType} — {appt.model}
+                        {formatAppointmentVehicle(appt)}
                       </p>
                     </button>
                   );

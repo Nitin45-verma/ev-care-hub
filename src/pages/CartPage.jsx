@@ -33,8 +33,14 @@ import { formatKolkataDateLabel, getKolkataTodayIso } from "../lib/date";
 import { formatPaise } from "../lib/format";
 import {
   PART_IMAGE_FALLBACK,
-  VEHICLE_TYPE_LABELS,
+  VEHICLE_GENERATIONS,
+  VEHICLE_GENERATION_LABELS,
+  VEHICLE_MODEL_LABELS,
+  formatAppointmentVehicle,
+  getModelsForGeneration,
   getPartImageUrl,
+  groupCompatibilityByGeneration,
+  isValidGenerationModel,
 } from "../lib/parts";
 import { loadRazorpayScript } from "../lib/razorpay";
 import { Badge, Button, Input, Skeleton, useToast } from "../components/ui";
@@ -61,10 +67,6 @@ const DELIVERY_OPTIONS = [
     description: "Best when all items are Replace on Center.",
     icon: Wrench,
   },
-];
-
-const SERVICE_VEHICLES = [
-  { value: "OLA_S1", label: "Ola S1 Scooter" },
 ];
 
 function readStoredPendingCheckout(userId) {
@@ -168,7 +170,7 @@ export function CartPage() {
   // Slot editor state for REPLACE_AT_CENTER items
   const [isEditingSlot, setIsEditingSlot] = useState(false);
   const [slotMode, setSlotMode] = useState("NEW_SLOT");
-  const [slotVehicleType, setSlotVehicleType] = useState("OLA_S1");
+  const [slotGeneration, setSlotGeneration] = useState("");
   const [slotModel, setSlotModel] = useState("");
   const [slotDate, setSlotDate] = useState(todayIso);
   const [slotTime, setSlotTime] = useState("");
@@ -281,15 +283,22 @@ export function CartPage() {
       setSlotTime("");
     } else if (existing?.mode === "NEW_SLOT") {
       setSlotMode("NEW_SLOT");
-      setSlotVehicleType(existing.vehicleType || "OLA_S1");
-      setSlotModel(existing.model || "");
+      const nextGen = VEHICLE_GENERATIONS.includes(existing.generation)
+        ? existing.generation
+        : "";
+      setSlotGeneration(nextGen);
+      setSlotModel(
+        nextGen && isValidGenerationModel(nextGen, existing.model)
+          ? existing.model
+          : ""
+      );
       setSlotDate(existing.date && existing.date >= todayIso ? existing.date : todayIso);
       setSlotTime(existing.timeSlot || "");
       setSlotNotes(existing.notes || "");
       setSelectedAppointmentId("");
     } else {
       setSlotMode("NEW_SLOT");
-      setSlotVehicleType("OLA_S1");
+      setSlotGeneration("");
       setSlotModel("");
       setSlotDate(todayIso);
       setSlotTime("");
@@ -302,8 +311,12 @@ export function CartPage() {
   const handleSaveSlot = () => {
     setSlotError("");
     if (slotMode === "NEW_SLOT") {
-      if (!slotModel.trim()) {
-        setSlotError("Please enter your vehicle model.");
+      if (!slotGeneration) {
+        setSlotError("Please select your scooter generation.");
+        return;
+      }
+      if (!slotModel || !isValidGenerationModel(slotGeneration, slotModel)) {
+        setSlotError("Please select your scooter model.");
         return;
       }
       if (!slotDate || slotDate < todayIso) {
@@ -316,8 +329,8 @@ export function CartPage() {
       }
       setCartReplacementSlot({
         mode: "NEW_SLOT",
-        vehicleType: slotVehicleType,
-        model: slotModel.trim(),
+        generation: slotGeneration,
+        model: slotModel,
         date: slotDate,
         timeSlot: slotTime,
         notes: slotNotes.trim(),
@@ -344,6 +357,7 @@ export function CartPage() {
       appointmentSummary: {
         date: chosen.date,
         timeSlot: chosen.timeSlot,
+        generation: chosen.generation,
         vehicleType: chosen.vehicleType,
         model: chosen.model,
         status: chosen.status,
@@ -633,7 +647,7 @@ export function CartPage() {
           payload.appointmentId = cart.replacementSlot.appointmentId;
         } else {
           payload.appointment = {
-            vehicleType: cart.replacementSlot.vehicleType,
+            generation: cart.replacementSlot.generation,
             model: cart.replacementSlot.model,
             serviceType: "INSTALLATION",
             date: cart.replacementSlot.date,
@@ -907,11 +921,20 @@ export function CartPage() {
                         <Badge variant={isReplace ? "brand" : "info"}>
                           {item.fulfillmentType}
                         </Badge>
-                        {item.vehicleType ? (
-                          <Badge variant="neutral">
-                            {VEHICLE_TYPE_LABELS[item.vehicleType] || item.vehicleType}
-                          </Badge>
-                        ) : null}
+                        {(() => {
+                          const compat = groupCompatibilityByGeneration(item.compatibility);
+                          if (compat.isUniversal) {
+                            return <Badge variant="neutral">Universal</Badge>;
+                          }
+                          if (!compat.isEmpty) {
+                            return compat.groups.map((g) => (
+                              <Badge key={g.generation} variant="neutral">
+                                {g.label}: {g.models.map((m) => m.label).join(", ")}
+                              </Badge>
+                            ));
+                          }
+                          return null;
+                        })()}
                       </div>
 
                       <Link
@@ -1033,10 +1056,7 @@ export function CartPage() {
                           · {cart.replacementSlot.appointmentSummary?.timeSlot}
                         </p>
                         <p className="text-xs text-ink-muted">
-                          {VEHICLE_TYPE_LABELS[
-                            cart.replacementSlot.appointmentSummary?.vehicleType
-                          ] || cart.replacementSlot.appointmentSummary?.vehicleType}{" "}
-                          — {cart.replacementSlot.appointmentSummary?.model}
+                          {formatAppointmentVehicle(cart.replacementSlot.appointmentSummary)}
                         </p>
                       </>
                     ) : (
@@ -1046,9 +1066,7 @@ export function CartPage() {
                           {cart.replacementSlot.timeSlot}
                         </p>
                         <p className="text-xs text-ink-muted">
-                          {VEHICLE_TYPE_LABELS[cart.replacementSlot.vehicleType] ||
-                            cart.replacementSlot.vehicleType}{" "}
-                          — {cart.replacementSlot.model}
+                          {formatAppointmentVehicle(cart.replacementSlot)}
                         </p>
                       </>
                     )}
@@ -1098,31 +1116,52 @@ export function CartPage() {
                       <div className="grid gap-3 sm:grid-cols-2">
                         <div>
                           <label
-                            htmlFor="cart-slot-vehicle"
+                            htmlFor="cart-slot-generation"
                             className="mb-1 block text-xs font-medium text-ink"
                           >
-                            Vehicle type
+                            Generation
                           </label>
                           <select
-                            id="cart-slot-vehicle"
-                            value={slotVehicleType}
-                            onChange={(e) => setSlotVehicleType(e.target.value)}
+                            id="cart-slot-generation"
+                            value={slotGeneration}
+                            onChange={(e) => {
+                              setSlotGeneration(e.target.value);
+                              setSlotModel("");
+                            }}
                             className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
                           >
-                            {SERVICE_VEHICLES.map((v) => (
-                              <option key={v.value} value={v.value}>
-                                {v.label}
+                            <option value="">Select generation</option>
+                            {VEHICLE_GENERATIONS.map((gen) => (
+                              <option key={gen} value={gen}>
+                                {VEHICLE_GENERATION_LABELS[gen]}
                               </option>
                             ))}
                           </select>
                         </div>
-                        <Input
-                          label="Vehicle model"
-                          value={slotModel}
-                          onChange={(e) => setSlotModel(e.target.value)}
-                          placeholder="Enter your scooter model"
-                          required
-                        />
+                        <div>
+                          <label
+                            htmlFor="cart-slot-model"
+                            className="mb-1 block text-xs font-medium text-ink"
+                          >
+                            Model
+                          </label>
+                          <select
+                            id="cart-slot-model"
+                            value={slotModel}
+                            disabled={!slotGeneration}
+                            onChange={(e) => setSlotModel(e.target.value)}
+                            className="h-10 w-full rounded-lg border border-border bg-surface px-3 text-sm text-ink disabled:cursor-not-allowed disabled:bg-surface-muted disabled:text-ink-subtle focus:border-brand-500 focus:outline-none focus:ring-2 focus:ring-brand-500/20"
+                          >
+                            <option value="">
+                              {slotGeneration ? "Select model" : "Select generation first"}
+                            </option>
+                            {getModelsForGeneration(slotGeneration).map((m) => (
+                              <option key={m} value={m}>
+                                {VEHICLE_MODEL_LABELS[m]}
+                              </option>
+                            ))}
+                          </select>
+                        </div>
                       </div>
 
                       <div>
@@ -1196,7 +1235,7 @@ export function CartPage() {
                               <Badge variant="neutral">{appt.status}</Badge>
                             </div>
                             <p className="mt-1 text-xs text-ink-muted">
-                              {VEHICLE_TYPE_LABELS[appt.vehicleType] || appt.vehicleType} — {appt.model}
+                              {formatAppointmentVehicle(appt)}
                             </p>
                           </button>
                         );
