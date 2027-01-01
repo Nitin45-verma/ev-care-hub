@@ -2,9 +2,11 @@ import { useState } from "react";
 import { Link, NavLink, Outlet } from "react-router-dom";
 import {
   ArrowLeft,
+  Bike,
   CalendarClock,
   LayoutDashboard,
   Menu,
+  MessageSquare,
   Package,
   Receipt,
   Settings,
@@ -17,6 +19,8 @@ const ADMIN_NAV_ITEMS = [
   { to: "/admin/bookings", label: "Bookings & Bays", icon: CalendarClock },
   { to: "/admin/orders", label: "Orders & Payments", icon: Receipt },
   { to: "/admin/parts", label: "Parts Inventory", icon: Package },
+  { to: "/admin/scooters", label: "Scooters Showroom", icon: Bike },
+  { to: "/admin/enquiries", label: "Enquiries", icon: MessageSquare },
   { to: "/admin/settings", label: "Settings CMS", icon: Settings },
 ];
 

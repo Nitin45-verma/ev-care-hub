@@ -32,22 +32,22 @@ export function Footer() {
   const instagram = settings?.instagram ?? DEFAULT_SHOP.instagram;
 
   return (
-    <footer className="border-t border-brand-800/40 bg-navy text-white print:hidden">
-      <div className="mx-auto max-w-6xl px-4 py-12">
+    <footer className="border-t border-white/10 bg-navy text-white print:hidden">
+      <div className="mx-auto max-w-7xl px-4 py-12 sm:px-6">
         <div className="grid gap-10 sm:grid-cols-2 lg:grid-cols-3">
           <div className="space-y-4">
             <Link
               to="/"
-              className="inline-block rounded-2xl bg-white p-3 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
+              className="inline-block rounded-xl bg-white p-2.5 shadow-sm focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-accent"
             >
               <img
                 src="/brand/logo-full.png"
                 alt={centerName}
-                className="h-12 w-auto object-contain"
+                className="h-11 w-auto object-contain"
               />
             </Link>
             <p className="max-w-xs text-sm leading-relaxed text-white/80">
-              EV spare parts, transparent labor, and dedicated service bays for Ola Electric scooters.
+              Electric two-wheeler showroom, spare parts counter, and diagnostic service center in Jhotwara, Jaipur.
             </p>
             {instagram ? (
               <div>
@@ -68,7 +68,7 @@ export function Footer() {
 
           <div className="space-y-3 text-sm text-white/85">
             <h3 className="font-display text-xs font-semibold uppercase tracking-wider text-white">
-              Service Center
+              Showroom &amp; Service Center
             </h3>
             <p className="flex items-start gap-2.5">
               <MapPin className="mt-0.5 h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
@@ -86,7 +86,7 @@ export function Footer() {
                     <a
                       key={`${num}-${idx}`}
                       href={toTelHref(num)}
-                      className="font-medium text-white hover:text-accent transition-colors whitespace-nowrap"
+                      className="font-medium text-white transition-colors hover:text-accent whitespace-nowrap tabular-nums"
                     >
                       {formatIndianPhone(num)}
                     </a>
@@ -102,22 +102,27 @@ export function Footer() {
             </h3>
             <ul className="space-y-2 text-white/80">
               <li>
-                <Link to="/parts" className="hover:text-accent transition-colors">
+                <Link to="/scooters" className="transition-colors hover:text-accent">
+                  Electric Scooters
+                </Link>
+              </li>
+              <li>
+                <Link to="/parts" className="transition-colors hover:text-accent">
                   Spare Parts Store
                 </Link>
               </li>
               <li>
-                <Link to="/appointments" className="hover:text-accent transition-colors">
+                <Link to="/appointments" className="transition-colors hover:text-accent">
                   Book Service Appointment
                 </Link>
               </li>
               <li>
-                <Link to="/cart" className="hover:text-accent transition-colors">
+                <Link to="/cart" className="transition-colors hover:text-accent">
                   Cart &amp; Checkout
                 </Link>
               </li>
               <li>
-                <Link to="/account" className="hover:text-accent transition-colors">
+                <Link to="/account" className="transition-colors hover:text-accent">
                   My Account
                 </Link>
               </li>
@@ -125,9 +130,9 @@ export function Footer() {
           </div>
         </div>
 
-        <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-white/65 sm:flex-row sm:items-center sm:justify-between">
-          <p>© {new Date().getFullYear()} {centerName}. All rights reserved.</p>
-          <p>Independent EV service center — not affiliated with or endorsed by Ola Electric.</p>
+        <div className="mt-10 flex flex-col gap-2 border-t border-white/15 pt-6 text-xs text-white/70 sm:flex-row sm:items-center sm:justify-between">
+          <p>© {new Date().getFullYear()} {centerName}. Electric two-wheelers only.</p>
+          <p>Independent EV store and service center, not affiliated with Ola Electric.</p>
         </div>
       </div>
     </footer>

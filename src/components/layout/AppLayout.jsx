@@ -8,8 +8,10 @@ import { Footer } from "./Footer";
 
 function getPageTitle(pathname) {
   if (pathname === "/") {
-    return `${BRAND_NAME} — Ola Electric Scooter Service Center`;
+    return `${BRAND_NAME} — Electric Two-Wheeler Showroom & Service Center`;
   }
+  if (pathname === "/scooters") return `Electric Scooters | ${BRAND_NAME}`;
+  if (pathname.startsWith("/scooters/")) return `Scooter Details | ${BRAND_NAME}`;
   if (pathname === "/parts") return `Parts Store | ${BRAND_NAME}`;
   if (pathname.startsWith("/parts/")) return `Part Details | ${BRAND_NAME}`;
   if (pathname === "/cart") return `Cart & Checkout | ${BRAND_NAME}`;
@@ -22,6 +24,8 @@ function getPageTitle(pathname) {
   if (pathname === "/admin/bookings") return `Bookings & Bays | Admin | ${BRAND_NAME}`;
   if (pathname === "/admin/orders") return `Orders & Payments | Admin | ${BRAND_NAME}`;
   if (pathname === "/admin/parts") return `Parts Inventory | Admin | ${BRAND_NAME}`;
+  if (pathname === "/admin/scooters") return `Scooters Showroom | Admin | ${BRAND_NAME}`;
+  if (pathname === "/admin/enquiries") return `Test Rides & Enquiries | Admin | ${BRAND_NAME}`;
   if (pathname === "/admin/settings") return `Settings CMS | Admin | ${BRAND_NAME}`;
   return BRAND_NAME;
 }
@@ -38,7 +42,7 @@ export function AppLayout() {
   return (
     <div className="flex min-h-screen flex-col bg-canvas text-ink">
       <Navbar />
-      <main className="mx-auto w-full max-w-6xl flex-1 px-4 py-6 sm:py-8 print:max-w-none print:p-0">
+      <main className="mx-auto w-full max-w-7xl flex-1 px-4 py-6 sm:px-6 sm:py-8 print:max-w-none print:p-0">
         <motion.div
           key={pathname}
           variants={pageVariants}

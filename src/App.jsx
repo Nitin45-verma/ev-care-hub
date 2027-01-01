@@ -12,6 +12,14 @@ import { AdminRoute } from "./routes/AdminRoute";
 const HomePage = lazy(() =>
   import("./pages/HomePage").then((m) => ({ default: m.HomePage }))
 );
+const ScootersPage = lazy(() =>
+  import("./pages/ScootersPage").then((m) => ({ default: m.ScootersPage }))
+);
+const ScooterDetailPage = lazy(() =>
+  import("./pages/ScooterDetailPage").then((m) => ({
+    default: m.ScooterDetailPage,
+  }))
+);
 const PartsPage = lazy(() =>
   import("./pages/PartsPage").then((m) => ({ default: m.PartsPage }))
 );
@@ -63,6 +71,16 @@ const AdminOrdersPage = lazy(() =>
 const AdminPartsPage = lazy(() =>
   import("./pages/AdminPartsPage").then((m) => ({ default: m.AdminPartsPage }))
 );
+const AdminScootersPage = lazy(() =>
+  import("./pages/AdminScootersPage").then((m) => ({
+    default: m.AdminScootersPage,
+  }))
+);
+const AdminEnquiriesPage = lazy(() =>
+  import("./pages/AdminEnquiriesPage").then((m) => ({
+    default: m.AdminEnquiriesPage,
+  }))
+);
 const AdminSettingsPage = lazy(() =>
   import("./pages/AdminSettingsPage").then((m) => ({
     default: m.AdminSettingsPage,
@@ -109,6 +127,8 @@ export function App() {
                     <Route path="/" element={<HomePage />} />
                     <Route path="/login" element={<LoginPage />} />
                     <Route path="/register" element={<RegisterPage />} />
+                    <Route path="/scooters" element={<ScootersPage />} />
+                    <Route path="/scooters/:slug" element={<ScooterDetailPage />} />
                     <Route path="/parts" element={<PartsPage />} />
                     <Route path="/parts/:slug" element={<PartDetailPage />} />
                     <Route path="/cart" element={<CartPage />} />
@@ -124,6 +144,8 @@ export function App() {
                         <Route path="/admin/bookings" element={<AdminBookingsPage />} />
                         <Route path="/admin/orders" element={<AdminOrdersPage />} />
                         <Route path="/admin/parts" element={<AdminPartsPage />} />
+                        <Route path="/admin/scooters" element={<AdminScootersPage />} />
+                        <Route path="/admin/enquiries" element={<AdminEnquiriesPage />} />
                         <Route path="/admin/settings" element={<AdminSettingsPage />} />
                       </Route>
                     </Route>

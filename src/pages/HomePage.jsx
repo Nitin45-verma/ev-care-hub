@@ -5,20 +5,19 @@ import { motion, useReducedMotion } from "framer-motion";
 import {
   AlertCircle,
   ArrowRight,
-  BatteryCharging,
   Bike,
   CalendarClock,
   CheckCircle2,
   Clock,
+  Instagram,
   MapPin,
   MessageCircle,
   Navigation,
   Package,
   Phone,
   RotateCcw,
-  Sparkles,
-  Tag,
   Wrench,
+  Zap,
 } from "lucide-react";
 import { api, getApiErrorMessage } from "../lib/api";
 import { PART_IMAGE_FALLBACK, getPartImageUrl } from "../lib/parts";
@@ -42,28 +41,59 @@ import {
 } from "../lib/motion";
 import { Badge, Button, Skeleton, SkeletonCard, useToast } from "../components/ui";
 import { PartCard } from "../components/parts/PartCard";
+import { ScooterCard } from "../components/scooters/ScooterCard";
 
-const REPLACE_STEPS = [
+const QUICK_ACTIONS = [
   {
-    step: "01",
-    title: "Select Part & Mode",
-    description:
-      "Browse compatible spares and choose Replace on Center to see the part price and labor fee upfront.",
+    to: "/scooters",
+    title: "Buy a Scooter",
+    description: "Compare city and long-range electric two-wheelers ready for test rides.",
+    icon: Bike,
+    iconWrapClass: "bg-surface-tint text-brand-600",
+    hoverBorderClass: "hover:border-brand-600",
+  },
+  {
+    to: "/appointments",
+    title: "Book Service",
+    description: "Diagnostics, brake tuning, and battery health checks in Jhotwara.",
+    icon: Wrench,
+    iconWrapClass: "bg-accent-50 text-accent",
+    hoverBorderClass: "hover:border-accent",
+  },
+  {
+    to: "/parts",
+    title: "Shop Parts",
+    description: "Brake pads, chargers, controllers, and components with center fitting.",
     icon: Package,
+    iconWrapClass: "bg-surface-tint text-brand-600",
+    hoverBorderClass: "hover:border-brand-600",
   },
+];
+
+const SERVICE_STEPS = [
   {
-    step: "02",
-    title: "Pick a Service Slot",
+    step: "Step 1",
+    title: "Book Your Bay",
     description:
-      "Select an available date and hourly bay slot at our Jhotwara service center.",
+      "Select your scooter service and pick a convenient drop-off slot at our Jhotwara service center.",
     icon: CalendarClock,
+    iconWrapClass: "bg-surface-tint text-brand-600",
   },
   {
-    step: "03",
-    title: "Pay & Get Installed",
+    step: "Step 2",
+    title: "EV Diagnostics & Quote",
     description:
-      "Complete checkout online and bring your scooter at your scheduled slot for installation.",
+      "Our technicians test battery health, controller output, and brakes before sharing a clear cost estimate.",
+    icon: Wrench,
+    iconWrapClass: "bg-accent-50 text-accent",
+  },
+  {
+    step: "Step 3",
+    title: "Repair & Road-Ready Pickup",
+    description:
+      "We fit compatible parts, run a final road-safety check, and update your booking when ready for pickup.",
     icon: CheckCircle2,
+    iconWrapClass: "bg-surface-tint text-brand-600",
   },
 ];
 
@@ -146,6 +176,15 @@ export function HomePage() {
     }
   }, [location.state, toast]);
 
+  useEffect(() => {
+    if (location.hash === "#visit-us") {
+      const el = document.getElementById("visit-us");
+      if (el) {
+        el.scrollIntoView({ behavior: prefersReducedMotion ? "auto" : "smooth" });
+      }
+    }
+  }, [location.hash, prefersReducedMotion]);
+
   const {
     data: settings,
     isLoading: isSettingsLoading,
@@ -162,19 +201,38 @@ export function HomePage() {
   });
 
   const {
-    data: discountedParts = [],
+    data: featuredScooters = [],
+    isLoading: isScootersLoading,
+    isError: isScootersError,
+    error: scootersError,
+    refetch: refetchScooters,
+  } = useQuery({
+    queryKey: ["home-featured-scooters"],
+    queryFn: async () => {
+      const res = await api.get("/scooters", {
+        params: { limit: 3, sort: "newest" },
+      });
+      return res.data?.data?.items ?? [];
+    },
+    staleTime: 60 * 1000,
+    retry: 1,
+  });
+
+  const {
+    data: featuredParts = [],
     isLoading: isPartsLoading,
     isError: isPartsError,
     error: partsError,
     refetch: refetchParts,
   } = useQuery({
-    queryKey: ["home-discounted-parts"],
+    queryKey: ["home-featured-parts"],
     queryFn: async () => {
       const res = await api.get("/parts", {
-        params: { limit: 24, sort: "newest" },
+        params: { limit: 6, sort: "newest" },
       });
       const items = res.data?.data?.items ?? [];
-      return items.filter((part) => part.discountAmount > 0).slice(0, 6);
+      const discounted = items.filter((part) => part.discountAmount > 0);
+      return (discounted.length > 0 ? discounted : items).slice(0, 3);
     },
     staleTime: 60 * 1000,
     retry: 1,
@@ -198,6 +256,7 @@ export function HomePage() {
   const mapsHref = buildMapsUrl(settings);
   const mapsEmbedSrc = buildMapsEmbedUrl(settings);
   const phones = getAllShopPhones(settings);
+  const instagram = settings?.instagram ?? DEFAULT_SHOP.instagram;
   const telHref = toTelHref(primaryPhone);
   const whatsappHref = toWhatsAppHref(primaryPhone);
 
@@ -241,122 +300,121 @@ export function HomePage() {
         </section>
       ) : null}
 
-      {/* Hero Section */}
-      <motion.section
-        variants={fadeUp}
-        initial="hidden"
-        animate="visible"
-        className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy via-brand-900 to-brand-600 text-white shadow-[var(--shadow-overlay)]"
-      >
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/20 blur-3xl"
-        />
-        <div
-          aria-hidden="true"
-          className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-brand-500/30 blur-3xl"
-        />
+      {/* 1. Hero Section + Quick Actions */}
+      <div>
+        <motion.section
+          variants={fadeUp}
+          initial="hidden"
+          animate="visible"
+          className="relative overflow-hidden rounded-2xl bg-gradient-to-br from-navy via-navy to-brand-600 text-white shadow-[var(--shadow-overlay)]"
+        >
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -right-20 -top-20 h-72 w-72 rounded-full bg-accent/20 blur-3xl"
+          />
+          <div
+            aria-hidden="true"
+            className="pointer-events-none absolute -bottom-24 -left-16 h-64 w-64 rounded-full bg-brand-500/30 blur-3xl"
+          />
 
-        <div className="relative grid items-center gap-8 p-6 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-12">
-          <div className="space-y-6 lg:col-span-7">
-            <Badge variant="accent" className="w-fit shadow-sm">
-              <BatteryCharging className="h-3.5 w-3.5" aria-hidden="true" />
-              Ola Electric Scooter Service Center
-            </Badge>
+          <div className="relative grid items-center gap-8 p-5 sm:p-10 lg:grid-cols-12 lg:gap-10 lg:p-12 lg:pb-16">
+            <div className="space-y-5 lg:col-span-6">
+              <div className="inline-flex items-center gap-2 rounded-full border border-white/20 bg-white/10 px-3.5 py-1.5 text-xs font-semibold text-white sm:text-sm">
+                <Zap className="h-4 w-4 text-accent" aria-hidden="true" />
+                <span>Jhotwara, Jaipur · Electric Two-Wheelers Only</span>
+              </div>
 
-            <div className="space-y-3">
-              <h1 className="font-display text-3xl font-extrabold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
-                {centerName}
+              <h1 className="font-display text-3xl font-bold leading-tight tracking-tight text-white sm:text-4xl lg:text-5xl">
+                Buy, service and repair your EV scooter
               </h1>
-              <p className="max-w-xl text-sm leading-relaxed text-white/85 sm:text-base">
-                Order EV spare parts for pickup or delivery, or schedule a{" "}
-                <span className="font-semibold text-accent-200">
-                  Replace on Center
-                </span>{" "}
-                installation slot with upfront labor pricing.
-              </p>
-            </div>
 
-            <div className="flex flex-wrap items-center gap-3">
-              <Link to="/appointments">
-                <Button variant="accent" size="lg">
-                  <Wrench className="h-4 w-4 shrink-0" aria-hidden="true" />
-                  Book Service
-                </Button>
-              </Link>
-              <Link to="/parts">
-                <Button variant="outlineDark" size="lg" withArrow>
-                  Shop Parts
-                </Button>
-              </Link>
-            </div>
-
-            <div className="space-y-3 border-t border-white/15 pt-5">
-              <p className="flex items-start gap-2 text-xs text-white/80 sm:text-sm">
-                <MapPin
-                  className="mt-0.5 h-4 w-4 shrink-0 text-accent"
-                  aria-hidden="true"
-                />
-                <span>
-                  {shopAddress} · {operatingDays}, {openTime} – {closeTime}
-                </span>
+              <p className="max-w-xl text-sm leading-relaxed text-brand-100 sm:text-base">
+                Dedicated electric scooter showroom, diagnostic service bay, and spare parts counter in Jhotwara. Built exclusively for electric two-wheelers.
               </p>
 
-              <div className="flex flex-wrap items-center gap-2">
-                <a href={telHref}>
-                  <Button variant="outlineDark" size="sm">
-                    <Phone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                    Call {formatIndianPhone(primaryPhone)}
+              <div className="flex flex-col gap-3 pt-1 sm:flex-row sm:flex-wrap sm:items-center">
+                <Link to="/scooters" className="w-full sm:w-auto">
+                  <Button variant="accent" size="lg" withArrow className="w-full sm:w-auto">
+                    Explore Scooters
                   </Button>
-                </a>
-                <a
-                  href={whatsappHref}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                >
-                  <Button variant="outlineDark" size="sm">
-                    <MessageCircle
-                      className="h-3.5 w-3.5 text-accent"
-                      aria-hidden="true"
-                    />
-                    WhatsApp
+                </Link>
+                <Link to="/appointments" className="w-full sm:w-auto">
+                  <Button
+                    variant="outline"
+                    size="lg"
+                    className="w-full border-white bg-white text-navy hover:bg-brand-100 sm:w-auto"
+                  >
+                    <Wrench className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                    Book Service
                   </Button>
-                </a>
-                <a href={mapsHref} target="_blank" rel="noopener noreferrer">
-                  <Button variant="outlineDark" size="sm">
-                    <Navigation
-                      className="h-3.5 w-3.5 text-accent"
-                      aria-hidden="true"
-                    />
-                    Directions
-                  </Button>
-                </a>
+                </Link>
               </div>
             </div>
-          </div>
 
-          <div className="lg:col-span-5">
-            <div className="group rounded-2xl border border-white/20 bg-white/10 p-2.5 shadow-2xl backdrop-blur-sm">
-              <div className="relative aspect-[4/3] w-full overflow-hidden rounded-xl bg-navy-900">
-                <img
-                  src="/brand/shop.jpg"
-                  alt={`${centerName} service center in Jhotwara, Jaipur`}
-                  className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
-                />
-                <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/60 via-transparent to-transparent" />
-                <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl bg-navy/85 px-3 py-2 text-xs text-white backdrop-blur-sm">
-                  <span className="font-medium truncate">
-                    Jhotwara, Jaipur
-                  </span>
-                  <span className="shrink-0 font-semibold text-accent">
-                    {openTime} – {closeTime}
-                  </span>
+            <div className="lg:col-span-6">
+              <div className="group overflow-hidden rounded-2xl border border-white/15 bg-navy shadow-[0_20px_48px_-12px_rgba(0,0,0,0.45)]">
+                <div className="relative aspect-[4/3] w-full overflow-hidden">
+                  <img
+                    src="/brand/shop.jpg"
+                    alt={`${centerName} showroom and service bay in Jhotwara, Jaipur`}
+                    className="h-full w-full object-cover transition-transform duration-300 group-hover:scale-105"
+                  />
+                  <div className="pointer-events-none absolute inset-0 bg-gradient-to-t from-navy/65 via-transparent to-transparent" />
+                  <div className="absolute inset-x-3 bottom-3 flex items-center justify-between gap-2 rounded-xl bg-navy/85 px-3.5 py-2 text-xs text-white backdrop-blur-sm">
+                    <span className="truncate font-medium">
+                      {centerName} · Jhotwara
+                    </span>
+                    <span className="shrink-0 font-semibold text-accent tabular-nums">
+                      {openTime} – {closeTime}
+                    </span>
+                  </div>
                 </div>
               </div>
             </div>
           </div>
-        </div>
-      </motion.section>
+        </motion.section>
+
+        {/* 2. Three Quick Actions */}
+        <motion.section
+          variants={staggerContainer}
+          initial="hidden"
+          animate="visible"
+          aria-label="Quick actions"
+          className="relative z-10 mt-5 grid grid-cols-1 gap-4 md:-mt-8 md:grid-cols-3 md:gap-5 md:px-4"
+        >
+          {QUICK_ACTIONS.map((action) => {
+            const Icon = action.icon;
+            return (
+              <motion.div key={action.to} variants={fadeUp} {...cardLift}>
+                <Link
+                  to={action.to}
+                  className={[
+                    "flex h-full items-start gap-4 rounded-2xl border border-border bg-surface p-5 shadow-card transition-all duration-200 hover:shadow-[var(--shadow-card-hover)]",
+                    action.hoverBorderClass,
+                  ].join(" ")}
+                >
+                  <div
+                    className={[
+                      "flex h-12 w-12 shrink-0 items-center justify-center rounded-xl",
+                      action.iconWrapClass,
+                    ].join(" ")}
+                  >
+                    <Icon className="h-6 w-6" aria-hidden="true" />
+                  </div>
+                  <div className="min-w-0 flex-1 space-y-1">
+                    <h2 className="font-display text-lg font-semibold text-navy">
+                      {action.title}
+                    </h2>
+                    <p className="text-sm leading-relaxed text-ink-muted">
+                      {action.description}
+                    </p>
+                  </div>
+                </Link>
+              </motion.div>
+            );
+          })}
+        </motion.section>
+      </div>
 
       {/* CMS Banners */}
       {isSettingsLoading ? (
@@ -386,11 +444,9 @@ export function HomePage() {
           aria-label="Featured promotions"
           className="space-y-5"
         >
-          <div className="flex items-center justify-between gap-2">
-            <h2 className="font-display text-xl font-bold tracking-tight text-navy sm:text-2xl">
-              Featured Updates
-            </h2>
-          </div>
+          <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+            Featured Updates
+          </h2>
           <div
             className={[
               "grid gap-5",
@@ -408,117 +464,99 @@ export function HomePage() {
         </motion.section>
       ) : null}
 
-      {/* Vehicle Categories */}
+      {/* 3. Featured Scooters */}
       <motion.section
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"
         viewport={VIEWPORT_ONCE}
-        aria-label="Shop by vehicle category"
-        className="space-y-5"
+        aria-label="Featured electric scooters"
+        className="space-y-6"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <h2 className="font-display text-xl font-bold tracking-tight text-navy sm:text-2xl">
-              Shop by Vehicle
+            <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+              Featured Scooters
             </h2>
-            <p className="text-sm text-ink-muted">
-              Find spare parts filtered for your EV platform.
+            <p className="text-sm text-ink-muted sm:text-base">
+              Electric two-wheeler models available for test rides in Jhotwara, Jaipur.
             </p>
           </div>
           <Link
-            to="/parts"
+            to="/scooters"
             className="inline-flex items-center gap-1 text-sm font-semibold text-brand-600 hover:text-brand-700"
           >
-            View all parts
+            View all scooters
             <ArrowRight className="h-4 w-4" aria-hidden="true" />
           </Link>
         </div>
 
-        <motion.div
-          variants={staggerContainer}
-          initial="hidden"
-          whileInView="visible"
-          viewport={VIEWPORT_ONCE}
-          className="grid gap-5 sm:grid-cols-2"
-        >
-          <motion.div variants={fadeUp} {...cardLift}>
-            <Link
-              to="/parts?vehicleType=OLA_S1"
-              className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-card transition-all duration-200 hover:border-brand-300 hover:shadow-[var(--shadow-card-hover)]"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-brand-50 text-brand-600 transition-colors group-hover:bg-brand-600 group-hover:text-white">
-                  <Bike className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
-                  Browse
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </span>
-              </div>
-              <div>
-                <h3 className="font-display text-lg font-bold text-navy">
-                  Ola S1 Scooters
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                  Tyres, brake pads, suspension, chargers, and electrical spares compatible with Ola S1 models.
-                </p>
-              </div>
+        {isScootersLoading ? (
+          <div className="grid gap-6 md:grid-cols-3">
+            {Array.from({ length: 3 }).map((_, idx) => (
+              <SkeletonCard key={idx} />
+            ))}
+          </div>
+        ) : isScootersError ? (
+          <div className="space-y-3 rounded-2xl border border-red-200 bg-danger-50 p-6 text-center">
+            <div className="mx-auto flex h-10 w-10 items-center justify-center rounded-full bg-white text-danger-600 shadow-sm">
+              <AlertCircle className="h-5 w-5" aria-hidden="true" />
+            </div>
+            <p className="text-sm text-ink-muted">
+              {getApiErrorMessage(scootersError, "Could not load scooters.")}
+            </p>
+            <Button variant="outline" size="sm" onClick={() => refetchScooters()}>
+              <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
+              Try again
+            </Button>
+          </div>
+        ) : featuredScooters.length === 0 ? (
+          <div className="space-y-3 rounded-2xl border border-border bg-surface p-8 text-center shadow-card">
+            <p className="text-sm text-ink-muted">
+              Showroom scooter listings are being updated. Visit our center or check back soon.
+            </p>
+            <Link to="/scooters">
+              <Button variant="outline" size="sm" withArrow>
+                Go to Scooters
+              </Button>
             </Link>
+          </div>
+        ) : (
+          <motion.div
+            variants={staggerContainer}
+            initial="hidden"
+            whileInView="visible"
+            viewport={VIEWPORT_ONCE}
+            className="grid gap-6 md:grid-cols-3"
+          >
+            {featuredScooters.map((scooter) => (
+              <motion.div
+                key={scooter.id || scooter._id || scooter.slug}
+                variants={fadeUp}
+              >
+                <ScooterCard scooter={scooter} />
+              </motion.div>
+            ))}
           </motion.div>
-
-          <motion.div variants={fadeUp} {...cardLift}>
-            <Link
-              to="/parts?vehicleType=UNIVERSAL"
-              className="group flex h-full flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-card transition-all duration-200 hover:border-brand-300 hover:shadow-[var(--shadow-card-hover)]"
-            >
-              <div className="flex items-start justify-between gap-4">
-                <div className="flex h-12 w-12 items-center justify-center rounded-xl bg-accent-50 text-accent-600 transition-colors group-hover:bg-accent group-hover:text-navy">
-                  <Sparkles className="h-6 w-6" aria-hidden="true" />
-                </div>
-                <span className="inline-flex items-center gap-1 text-xs font-semibold text-brand-600">
-                  Browse
-                  <ArrowRight
-                    className="h-4 w-4 transition-transform duration-200 group-hover:translate-x-1"
-                    aria-hidden="true"
-                  />
-                </span>
-              </div>
-              <div>
-                <h3 className="font-display text-lg font-bold text-navy">
-                  Universal EV Parts
-                </h3>
-                <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                  Service kits, fasteners, bulbs, and multi-fitment accessories across EV scooter platforms.
-                </p>
-              </div>
-            </Link>
-          </motion.div>
-        </motion.div>
+        )}
       </motion.section>
 
-      {/* Discounted Parts */}
+      {/* 4. Spare Parts & Components */}
       <motion.section
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"
         viewport={VIEWPORT_ONCE}
-        aria-label="Discounted spare parts"
-        className="space-y-5"
+        aria-label="Spare parts and components"
+        className="space-y-6 rounded-2xl border border-border bg-surface-muted p-5 sm:p-8"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <div className="flex items-center gap-2">
-              <Tag className="h-5 w-5 text-accent" aria-hidden="true" />
-              <h2 className="font-display text-xl font-bold tracking-tight text-navy sm:text-2xl">
-                Discounted Parts
-              </h2>
-            </div>
-            <p className="text-sm text-ink-muted">
-              Current offers available for pickup, delivery, or center installation.
+            <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+              Spare Parts &amp; Components
+            </h2>
+            <p className="text-sm text-ink-muted sm:text-base">
+              Order parts directly or book fitting at our Jhotwara service bay.
             </p>
           </div>
           <Link
@@ -542,17 +580,17 @@ export function HomePage() {
               <AlertCircle className="h-5 w-5" aria-hidden="true" />
             </div>
             <p className="text-sm text-ink-muted">
-              {getApiErrorMessage(partsError, "Could not load discounted parts.")}
+              {getApiErrorMessage(partsError, "Could not load spare parts.")}
             </p>
             <Button variant="outline" size="sm" onClick={() => refetchParts()}>
               <RotateCcw className="h-3.5 w-3.5" aria-hidden="true" />
               Try again
             </Button>
           </div>
-        ) : discountedParts.length === 0 ? (
+        ) : featuredParts.length === 0 ? (
           <div className="space-y-3 rounded-2xl border border-border bg-surface p-8 text-center shadow-card">
             <p className="text-sm text-ink-muted">
-              No discounted parts are active right now. Explore our full catalog for all available spares.
+              Explore our full spare parts catalog for available EV components.
             </p>
             <Link to="/parts">
               <Button variant="outline" size="sm" withArrow>
@@ -568,7 +606,7 @@ export function HomePage() {
             viewport={VIEWPORT_ONCE}
             className="grid gap-5 sm:grid-cols-2 lg:grid-cols-3"
           >
-            {discountedParts.map((part) => (
+            {featuredParts.map((part) => (
               <motion.div
                 key={part.id || part._id || part.slug}
                 variants={fadeUp}
@@ -580,28 +618,28 @@ export function HomePage() {
         )}
       </motion.section>
 
-      {/* How Replace on Center Works (3 Steps) */}
+      {/* 5. How Service Works in 3 Steps */}
       <motion.section
+        id="service-steps"
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"
         viewport={VIEWPORT_ONCE}
-        aria-label="How Replace on Center works"
-        className="space-y-5"
+        aria-label="How service works"
+        className="space-y-6"
       >
         <div className="flex flex-wrap items-end justify-between gap-3">
           <div className="space-y-1">
-            <Badge variant="brand" className="w-fit">
-              <Wrench className="h-3.5 w-3.5" aria-hidden="true" />
-              3 Simple Steps
-            </Badge>
-            <h2 className="font-display text-xl font-bold tracking-tight text-navy sm:text-2xl">
-              How Replace on Center Works
+            <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+              How Service Works in 3 Steps
             </h2>
+            <p className="text-sm text-ink-muted sm:text-base">
+              Straightforward electric two-wheeler diagnostics and transparent estimates.
+            </p>
           </div>
-          <Link to="/parts">
+          <Link to="/appointments">
             <Button variant="outline" size="sm" withArrow>
-              Explore Parts
+              Book Service
             </Button>
           </Link>
         </div>
@@ -613,99 +651,52 @@ export function HomePage() {
           viewport={VIEWPORT_ONCE}
           className="grid gap-5 md:grid-cols-3"
         >
-          {REPLACE_STEPS.map((item) => {
+          {SERVICE_STEPS.map((item) => {
             const Icon = item.icon;
             return (
-              <motion.div
+              <motion.article
                 key={item.step}
                 variants={fadeUp}
                 {...cardLift}
-                className="flex flex-col justify-between gap-4 rounded-2xl border border-border bg-surface p-6 shadow-card transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]"
+                className="flex h-full flex-col gap-4 rounded-2xl border border-border bg-surface p-6 shadow-card transition-shadow duration-200 hover:shadow-[var(--shadow-card-hover)]"
               >
-                <div className="flex items-center justify-between gap-3">
-                  <div className="flex h-11 w-11 items-center justify-center rounded-xl bg-brand-50 text-brand-600">
-                    <Icon className="h-5 w-5" aria-hidden="true" />
-                  </div>
-                  <span className="font-display text-2xl font-extrabold text-border-strong">
+                <div
+                  className={[
+                    "flex h-12 w-12 items-center justify-center rounded-xl",
+                    item.iconWrapClass,
+                  ].join(" ")}
+                >
+                  <Icon className="h-6 w-6" aria-hidden="true" />
+                </div>
+                <header className="space-y-1">
+                  <span className="text-xs font-semibold uppercase tracking-wide text-brand-600">
                     {item.step}
                   </span>
-                </div>
-                <div>
-                  <h3 className="font-display text-base font-bold text-navy">
+                  <h3 className="font-display text-lg font-semibold text-navy">
                     {item.title}
                   </h3>
-                  <p className="mt-1.5 text-sm leading-relaxed text-ink-muted">
-                    {item.description}
-                  </p>
-                </div>
-              </motion.div>
+                </header>
+                <p className="text-sm leading-relaxed text-ink-muted">
+                  {item.description}
+                </p>
+              </motion.article>
             );
           })}
         </motion.div>
       </motion.section>
 
-      {/* Location & Hours */}
+      {/* 6. Visit Us in Jhotwara */}
       <motion.section
+        id="visit-us"
         variants={fadeUp}
         initial="hidden"
         whileInView="visible"
         viewport={VIEWPORT_ONCE}
-        aria-label="Service center location and hours"
+        aria-label="Visit our service center"
         className="overflow-hidden rounded-2xl border border-border bg-surface shadow-card"
       >
-        <div className="grid lg:grid-cols-5">
-          <div className="flex flex-col justify-center space-y-5 p-6 sm:p-8 lg:col-span-2">
-            <Badge variant="accent" className="w-fit">
-              <MapPin className="h-3.5 w-3.5" aria-hidden="true" />
-              Location &amp; Hours
-            </Badge>
-
-            <div className="space-y-2">
-              <h2 className="font-display text-xl font-bold tracking-tight text-navy sm:text-2xl">
-                Visit {centerName}
-              </h2>
-              <p className="text-sm leading-relaxed text-ink-muted">
-                {shopAddress}
-              </p>
-            </div>
-
-            <div className="flex items-center gap-2.5 rounded-xl border border-border bg-canvas px-3.5 py-2.5 text-sm font-medium text-navy">
-              <Clock className="h-4 w-4 shrink-0 text-accent" aria-hidden="true" />
-              <span>
-                {operatingDays}: {openTime} – {closeTime}
-              </span>
-            </div>
-
-            <div className="flex flex-wrap gap-2 text-xs text-ink-muted">
-              {phones.map((num, idx) => (
-                <a
-                  key={`${num}-${idx}`}
-                  href={toTelHref(num)}
-                  className="inline-flex items-center gap-1.5 rounded-xl border border-border bg-canvas px-3 py-2 font-semibold text-navy hover:border-brand-300 hover:text-brand-600 transition-colors"
-                >
-                  <Phone className="h-3.5 w-3.5 text-accent" aria-hidden="true" />
-                  {formatIndianPhone(num)}
-                </a>
-              ))}
-            </div>
-
-            <div className="flex flex-wrap items-center gap-2.5 pt-1">
-              <a href={mapsHref} target="_blank" rel="noopener noreferrer">
-                <Button variant="primary" size="md">
-                  <Navigation className="h-4 w-4" aria-hidden="true" />
-                  Get Directions
-                </Button>
-              </a>
-              <a href={whatsappHref} target="_blank" rel="noopener noreferrer">
-                <Button variant="outline" size="md">
-                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
-                  WhatsApp
-                </Button>
-              </a>
-            </div>
-          </div>
-
-          <div className="h-72 w-full bg-surface-muted sm:h-80 lg:col-span-3 lg:h-full lg:min-h-[340px]">
+        <div className="grid lg:grid-cols-12">
+          <div className="h-72 w-full bg-surface-muted sm:h-80 lg:col-span-7 lg:h-full lg:min-h-[360px]">
             <iframe
               title={`${centerName} location map`}
               src={mapsEmbedSrc}
@@ -714,6 +705,101 @@ export function HomePage() {
               className="h-full w-full border-0"
               allowFullScreen
             />
+          </div>
+
+          <div className="flex flex-col justify-between gap-6 p-6 sm:p-8 lg:col-span-5">
+            <div className="space-y-4">
+              <h2 className="font-display text-2xl font-bold tracking-tight text-navy sm:text-3xl">
+                Visit Us in Jhotwara
+              </h2>
+              <p className="text-sm leading-relaxed text-ink-muted">
+                Walk in for electric scooter test rides, spare parts pickup, or scheduled bay service.
+              </p>
+
+              <div className="space-y-3 pt-1">
+                <div className="flex items-start gap-3">
+                  <MapPin className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-navy">
+                      Showroom &amp; Service Bay
+                    </p>
+                    <p className="text-sm text-ink-muted">{shopAddress}</p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Clock className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-navy">
+                      Operating Hours
+                    </p>
+                    <p className="text-sm text-ink-muted">
+                      {operatingDays}: {openTime} – {closeTime}
+                    </p>
+                  </div>
+                </div>
+
+                <div className="flex items-start gap-3">
+                  <Phone className="mt-0.5 h-5 w-5 shrink-0 text-brand-600" aria-hidden="true" />
+                  <div>
+                    <p className="text-xs font-semibold uppercase tracking-wide text-navy">
+                      Phone
+                    </p>
+                    <div className="flex flex-wrap gap-x-3 gap-y-1">
+                      {phones.map((num, idx) => (
+                        <a
+                          key={`${num}-${idx}`}
+                          href={toTelHref(num)}
+                          className="text-sm font-semibold text-brand-600 underline hover:text-brand-700 tabular-nums"
+                        >
+                          +91 {formatIndianPhone(num)}
+                        </a>
+                      ))}
+                    </div>
+                  </div>
+                </div>
+              </div>
+            </div>
+
+            <div className="grid grid-cols-1 gap-2.5 sm:grid-cols-2">
+              <a
+                href={whatsappHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full"
+              >
+                <Button variant="accent" size="md" className="w-full">
+                  <MessageCircle className="h-4 w-4" aria-hidden="true" />
+                  WhatsApp
+                </Button>
+              </a>
+
+              <a
+                href={mapsHref}
+                target="_blank"
+                rel="noopener noreferrer"
+                className="w-full"
+              >
+                <Button variant="primary" size="md" className="w-full">
+                  <Navigation className="h-4 w-4" aria-hidden="true" />
+                  Directions
+                </Button>
+              </a>
+
+              {instagram ? (
+                <a
+                  href={instagram}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="sm:col-span-2"
+                >
+                  <Button variant="outline" size="md" className="w-full">
+                    <Instagram className="h-4 w-4 text-brand-600" aria-hidden="true" />
+                    Instagram
+                  </Button>
+                </a>
+              ) : null}
+            </div>
           </div>
         </div>
       </motion.section>
